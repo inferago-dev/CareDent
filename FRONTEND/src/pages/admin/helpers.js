@@ -36,9 +36,9 @@ function dateInput(value) {
 
 /** Stock level as a colour: out, low, or healthy against the product's own threshold. */
 function stockTone(product) {
-  if (product.stock <= 0) return 'text-red-400';
-  if (product.stock <= (product.lowStockThreshold ?? 2)) return 'text-amber-400';
-  return 'text-emerald-400';
+  if (product.stock <= 0) return 'text-red-600';
+  if (product.stock <= (product.lowStockThreshold ?? 2)) return 'text-amber-600';
+  return 'text-emerald-600';
 }
 
 

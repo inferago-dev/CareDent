@@ -41,11 +41,10 @@ export default function Footer() {
 
           {/* Brand */}
           <Reveal className="sm:col-span-2 lg:col-span-4 space-y-4" variant="left" x={30}>
-            <Link to="/" className="flex items-center shrink-0">
+            <Link to="/" className="inline-flex items-center gap-3 shrink-0">
               <img
-                src="/Logo_White_Lockup.png"
-                alt="Care Dent - We care for your precious equipments"
-                width="152" height="192"
+                src="/CareDent_Logo.webp"
+                alt="CareDent - We care for your precious equipments"
                 className="h-16 w-auto object-contain"
                 loading="lazy"
                 decoding="async"

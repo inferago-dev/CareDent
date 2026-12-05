@@ -59,8 +59,8 @@ function Messages({ notify }) {
           {items.map((m) => (
             <tr key={m._id}>
               <Td>{formatDate(m.createdAt)}</Td>
-              <Td><div className="text-white font-semibold">{m.name}</div><div className="text-[11px] text-slate-500">{m.email}</div></Td>
-              <Td>{m.subject}</Td>
+              <Td><div className="text-slate-900 font-semibold">{m.name}</div><div className="text-[11px] text-slate-500">{m.email}</div></Td>
+              <Td className="font-medium text-slate-800">{m.subject}</Td>
               <Td className="max-w-xs"><div className="truncate">{m.message}</div></Td>
               <Td><StatusPill status={m.status} /></Td>
               <Td><div className="flex justify-end"><Btn variant="ghost" onClick={() => setOpen(m)}>Open</Btn></div></Td>
@@ -85,20 +85,20 @@ function Messages({ notify }) {
       >
         {open && (
           <>
-            <div className="rounded-lg bg-slate-950 border border-slate-800 p-4 text-xs text-slate-400 space-y-1">
-              <div><span className="text-slate-500">Email:</span> <a className="text-cyan-400 hover:underline" href={`mailto:${open.email}`}>{open.email}</a></div>
-              {open.phone && <div><span className="text-slate-500">Phone:</span> <a className="text-cyan-400 hover:underline" href={`tel:${open.phone}`}>{open.phone}</a></div>}
-              <div><span className="text-slate-500">Subject:</span> {open.subject}</div>
-              <div><span className="text-slate-500">Received:</span> {formatDateTime(open.createdAt)}</div>
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600 space-y-1.5">
+              <div><span className="text-slate-500 font-medium">Email:</span> <a className="text-cyan-700 hover:underline" href={`mailto:${open.email}`}>{open.email}</a></div>
+              {open.phone && <div><span className="text-slate-500 font-medium">Phone:</span> <a className="text-cyan-700 hover:underline" href={`tel:${open.phone}`}>{open.phone}</a></div>}
+              <div><span className="text-slate-500 font-medium">Subject:</span> <span className="text-slate-900 font-medium">{open.subject}</span></div>
+              <div><span className="text-slate-500 font-medium">Received:</span> {formatDateTime(open.createdAt)}</div>
             </div>
-            <p className="text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">{open.message}</p>
+            <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed bg-white border border-slate-200 rounded-xl p-4">{open.message}</p>
 
             {open.adminReply?.message && (
-              <div className="rounded-lg bg-cyan-950/30 border border-cyan-900/50 p-4 text-xs space-y-1">
-                <div className="text-cyan-400 font-semibold uppercase tracking-wide text-[10px]">
+              <div className="rounded-xl bg-cyan-50 border border-cyan-200 p-4 text-xs space-y-1">
+                <div className="text-cyan-700 font-bold uppercase tracking-wide text-[10px]">
                   Last reply sent {formatDateTime(open.adminReply.sentAt)}
                 </div>
-                <p className="text-slate-300 whitespace-pre-wrap leading-relaxed">{open.adminReply.message}</p>
+                <p className="text-slate-700 whitespace-pre-wrap leading-relaxed">{open.adminReply.message}</p>
               </div>
             )}
 

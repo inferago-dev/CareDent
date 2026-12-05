@@ -149,7 +149,7 @@ export const organizationSchema = () => ({
     'Dental equipment supply, installation and service in Chennai - dental chairs, ' +
     'X-ray units, compressors and autoclaves, backed by in-house certified engineers.',
   url: SITE_URL,
-  logo: absoluteUrl('/Logo_Badge.png'),
+  logo: absoluteUrl('/CareDent_Logo.webp'),
   image: absoluteUrl(DEFAULT_OG_IMAGE),
   slogan: SITE_TAGLINE,
   // Profiles Google can verify are the same business. "Caredent" is also an

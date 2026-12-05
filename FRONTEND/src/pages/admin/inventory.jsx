@@ -75,8 +75,8 @@ function Inventory({ notify }) {
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
           <SummaryTile label="SKUs" value={summary.skus} />
           <SummaryTile label="Units on hand" value={summary.unitsOnHand} />
-          <SummaryTile label="Low stock" value={summary.lowStock} tone={summary.lowStock ? 'text-amber-400' : undefined} />
-          <SummaryTile label="Out of stock" value={summary.outOfStock} tone={summary.outOfStock ? 'text-red-400' : undefined} />
+          <SummaryTile label="Low stock" value={summary.lowStock} tone={summary.lowStock ? 'text-amber-600' : undefined} />
+          <SummaryTile label="Out of stock" value={summary.outOfStock} tone={summary.outOfStock ? 'text-red-600' : undefined} />
           <SummaryTile label="Stock value" value={formatCurrency(summary.stockValue)} small />
         </div>
       )}
@@ -87,13 +87,13 @@ function Inventory({ notify }) {
         search={search} setSearch={setSearch}
         loading={loading} error={error} reload={reload}
         action={
-          <div className="flex items-center gap-1 rounded-lg bg-slate-950 border border-slate-700 p-1">
+          <div className="flex items-center gap-1 rounded-xl bg-slate-100 border border-slate-200 p-1">
             {STOCK_FILTERS.map((f) => (
               <button
                 key={f.id}
                 onClick={() => setState(f.id)}
-                className={`px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition-colors ${
-                  state === f.id ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-white'
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                  state === f.id ? 'bg-blue-950 text-white shadow-xs' : 'text-slate-600 hover:text-blue-950'
                 }`}
               >
                 {f.label}
@@ -106,15 +106,21 @@ function Inventory({ notify }) {
           {items.map((p) => (
             <tr key={p._id}>
               <Td>
-                <div className="font-semibold text-white">{p.name}</div>
+                <div className="font-semibold text-slate-900">{p.name}</div>
                 <div className="text-[11px] text-slate-500 font-mono">{p.slug}</div>
               </Td>
               <Td>{p.category}</Td>
               <Td>
                 <span className={`text-base font-bold ${stockTone(p)}`}>{p.stock}</span>
-                {p.stock <= 0 && <span className="ml-2 text-[10px] font-bold uppercase text-red-400">Out</span>}
+                {p.stock <= 0 && (
+                  <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-red-50 text-red-700 border border-red-200">
+                    Out
+                  </span>
+                )}
                 {p.stock > 0 && p.stock <= (p.lowStockThreshold ?? 2) && (
-                  <span className="ml-2 text-[10px] font-bold uppercase text-amber-400">Low</span>
+                  <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-50 text-amber-700 border border-amber-200">
+                    Low
+                  </span>
                 )}
               </Td>
               <Td>{p.lowStockThreshold}</Td>
@@ -173,9 +179,9 @@ function Inventory({ notify }) {
   );
 }
 
-function SummaryTile({ label, value, tone = 'text-white', small = false }) {
+function SummaryTile({ label, value, tone = 'text-blue-950', small = false }) {
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+    <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
       <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">{label}</div>
       <div className={`${small ? 'text-lg' : 'text-2xl'} font-bold ${tone} mt-2`}>{value}</div>
     </div>

@@ -70,10 +70,9 @@ export default function ResetPassword() {
         <Reveal className="text-center space-y-3">
           <Link to="/" className="inline-block">
             <img
-              src="/Logo_White_Lockup.png"
-              alt="Care Dent"
-              width="152" height="192"
-              className="h-24 mx-auto w-auto object-contain"
+              src="/CareDent_Logo.webp"
+              alt="CareDent"
+              className="h-20 mx-auto w-auto object-contain"
             />
           </Link>
           <div>

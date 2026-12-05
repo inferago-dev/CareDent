@@ -52,13 +52,17 @@ function Customers({ notify }) {
         <DataTable head={['Name', 'Clinic', 'Contact', 'City', 'Joined', 'Status', '']} empty="No customers yet.">
           {items.map((c) => (
             <tr key={c._id}>
-              <Td className="text-white font-semibold">{c.name}</Td>
+              <Td className="text-slate-900 font-semibold">{c.name}</Td>
               <Td>{c.clinicName || '—'}</Td>
               <Td><div>{c.email}</div><div className="text-[11px] text-slate-500">{c.phone || '—'}</div></Td>
               <Td>{c.city || '—'}</Td>
               <Td>{formatDate(c.createdAt)}</Td>
               <Td>
-                <span className={`text-[11px] font-bold ${c.isActive ? 'text-emerald-400' : 'text-red-400'}`}>
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                  c.isActive
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-red-50 text-red-700 border-red-200'
+                }`}>
                   {c.isActive ? 'Active' : 'Disabled'}
                 </span>
               </Td>
@@ -83,9 +87,9 @@ function Customers({ notify }) {
         {editing && (
           <>
             {formError && <ErrorLine message={formError} />}
-            <div className="rounded-lg bg-slate-950 border border-slate-800 p-3 text-xs text-slate-400">
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-500">
               Email and password are managed by the customer, not editable here — for their security.
-              <div className="text-slate-200 mt-1">{editing.email}</div>
+              <div className="text-slate-900 font-medium mt-1">{editing.email}</div>
             </div>
             <Field label="Name"><input className={inputClass} value={editing.name || ''} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></Field>
             <div className="grid grid-cols-2 gap-4">

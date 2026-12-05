@@ -130,32 +130,42 @@ export default function Navbar({ onOpenQuoteModal }) {
             from reaching the page behind them. */}
         <div aria-hidden="true" className={`absolute inset-0 -z-10 pointer-events-none transition-all duration-500 ${headerBg}`} />
         <div className="container-page max-w-7xl">
-          <div className="flex items-center justify-between h-20">
+          <div className="relative flex items-center justify-between h-24 gap-4">
             {/* Logo */}
-            <Link to="/" className="flex items-center shrink-0">
+            <Link to="/" className="flex items-center gap-2.5 sm:gap-3 shrink-0">
               <img
-                src="/Logo_White_Badge.png"
-                alt="Care Dent"
-                width="108" height="112"
-                className="h-12 sm:h-14 w-auto object-contain"
+                src="/CareDent_Logo.webp"
+                alt="CareDent"
+                className="h-14 sm:h-16 w-auto object-contain"
               />
+              <span className="hidden md:inline-block text-lg xl:text-xl font-semibold tracking-tight text-white whitespace-nowrap">
+                CareDent
+              </span>
+            </Link>
+
+            {/* Mobile Centered Title */}
+            <Link
+              to="/"
+              className="md:hidden absolute left-1/2 -translate-x-1/2 text-lg font-semibold tracking-tight text-white whitespace-nowrap"
+            >
+              CareDent
             </Link>
 
             {/* Desktop Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-8">
+            <nav className="hidden lg:flex items-center gap-3.5 xl:gap-6">
               {navLinks.map((link) => {
                 const active = isLinkActive(link.path);
                 if (link.hasDropdown) {
                   return (
                     <div
                       key={link.name}
-                      className="relative h-20 flex items-center group"
+                      className="relative h-24 flex items-center group shrink-0"
                       onMouseEnter={() => setMegaMenuOpen(true)}
                       onMouseLeave={() => setMegaMenuOpen(false)}
                     >
                       <button
                         onClick={() => navigate('/products')}
-                        className={`flex items-center gap-1 text-sm font-medium tracking-tight transition-colors ${active ? 'text-cyan-400' : 'text-white/90 group-hover:text-cyan-400'
+                        className={`flex items-center gap-1 text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap transition-colors ${active ? 'text-cyan-400' : 'text-white/90 group-hover:text-cyan-400'
                           }`}
                       >
                         {link.name}
@@ -168,7 +178,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                       {/* Products Mega-Menu — unified transparent glass panel, no split */}
                       {shouldRenderMegaMenu && (
                         <div
-                          className={`absolute top-20 left-1/2 -translate-x-1/2 w-[560px] backdrop-blur-2xl bg-blue-950/60 border border-white/10 rounded-2xl overflow-hidden ${megaMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
+                          className={`absolute top-24 left-1/2 -translate-x-1/2 w-[560px] backdrop-blur-2xl bg-blue-950/60 border border-white/10 rounded-2xl overflow-hidden ${megaMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
                         >
                           <div className="grid grid-cols-2 divide-x divide-white/10">
                             {/* Popular Models */}
@@ -223,7 +233,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                   <Link
                     key={link.name}
                     to={link.path}
-                    className={`text-sm font-medium tracking-tight transition-colors ${active ? 'text-cyan-400' : 'text-white/90 hover:text-cyan-400'
+                    className={`text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap shrink-0 transition-colors ${active ? 'text-cyan-400' : 'text-white/90 hover:text-cyan-400'
                       }`}
                   >
                     {link.name}
@@ -233,7 +243,7 @@ export default function Navbar({ onOpenQuoteModal }) {
             </nav>
 
             {/* Header Right Actions */}
-            <div className="hidden lg:flex items-center gap-6">
+            <div className="hidden lg:flex items-center gap-3.5 xl:gap-5 shrink-0">
 
               {isAuthenticated ? (
                 <div className="relative" ref={accountMenuRef}>
@@ -298,10 +308,10 @@ export default function Navbar({ onOpenQuoteModal }) {
 
               <button
                 onClick={() => onOpenQuoteModal && onOpenQuoteModal()}
-                className="inline-flex items-center gap-2 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white text-sm px-5 py-2.5 transition-all duration-300 hover:-translate-y-0.5 shadow-lg shadow-cyan-600/20 hover:shadow-cyan-500/30 active:scale-95"
+                className="inline-flex items-center gap-2 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white text-[13px] xl:text-sm px-4 xl:px-5 py-2 xl:py-2.5 whitespace-nowrap transition-all duration-300 hover:-translate-y-0.5 shadow-lg shadow-cyan-600/20 hover:shadow-cyan-500/30 active:scale-95"
               >
                 <span>Request Quote</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
             </div>
 
@@ -325,7 +335,7 @@ export default function Navbar({ onOpenQuoteModal }) {
         {shouldRenderMobileMenu && (
           <div
             id="mobile-nav"
-            className={`lg:hidden border-t border-white/10 backdrop-blur-2xl bg-blue-950/85 px-6 pt-4 pb-8 space-y-6 origin-top max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain ${mobileMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
+            className={`lg:hidden border-t border-white/10 backdrop-blur-2xl bg-blue-950/85 px-6 pt-4 pb-8 space-y-6 origin-top max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain ${mobileMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
           >
             <div className="space-y-1">
               {navLinks.map((link) => {

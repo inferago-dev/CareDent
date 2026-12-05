@@ -8,8 +8,8 @@ import { Btn, DataTable, Panel, Td } from '../../components/admin/AdminBits';
 function Dashboard({ onJump }) {
   const { data, loading, error, reload } = useFetch((signal) => adminApi.dashboard({ signal }), []);
 
-  if (loading) return <LoadingBlock label="Loading dashboard…" dark />;
-  if (error) return <ErrorBlock error={error} onRetry={reload} dark />;
+  if (loading) return <LoadingBlock label="Loading dashboard…" />;
+  if (error) return <ErrorBlock error={error} onRetry={reload} />;
 
   const { stats, recentOrders, recentQuotes, recentTickets, lowStockItems = [] } = data.data;
 
@@ -17,12 +17,12 @@ function Dashboard({ onJump }) {
     { label: 'Customers', value: stats.customers, tab: 'customers', icon: Users },
     { label: 'Products live', value: stats.products, tab: 'products', icon: Package },
     { label: 'Open orders', value: stats.ordersOpen, sub: `${stats.ordersTotal} total`, tab: 'orders', icon: ShoppingCart },
-    { label: 'New quote requests', value: stats.quotesNew, tab: 'quotations', icon: FileText },
-    { label: 'Open service tickets', value: stats.ticketsOpen, tab: 'service-requests', icon: Wrench },
-    { label: 'Unread enquiries', value: stats.messagesNew, tab: 'messages', icon: Mail },
-    { label: 'Low stock', value: stats.lowStock, tab: 'inventory', icon: AlertTriangle },
-    { label: 'Out of stock', value: stats.outOfStock, tab: 'inventory', icon: Boxes },
-    { label: 'Collected', value: formatCurrency(stats.revenueCollected), tab: 'invoices', icon: TrendingUp, small: true },
+    { label: 'New quote requests', value: stats.quotesNew, tab: 'quotations', icon: FileText, tone: stats.quotesNew > 0 ? 'text-cyan-700' : undefined },
+    { label: 'Open service tickets', value: stats.ticketsOpen, tab: 'service-requests', icon: Wrench, tone: stats.ticketsOpen > 0 ? 'text-amber-600' : undefined },
+    { label: 'Unread enquiries', value: stats.messagesNew, tab: 'messages', icon: Mail, tone: stats.messagesNew > 0 ? 'text-cyan-700' : undefined },
+    { label: 'Low stock', value: stats.lowStock, tab: 'inventory', icon: AlertTriangle, tone: stats.lowStock > 0 ? 'text-amber-600' : undefined },
+    { label: 'Out of stock', value: stats.outOfStock, tab: 'inventory', icon: Boxes, tone: stats.outOfStock > 0 ? 'text-red-600' : undefined },
+    { label: 'Collected', value: formatCurrency(stats.revenueCollected), tab: 'invoices', icon: TrendingUp, small: true, tone: 'text-emerald-600' },
     { label: 'Billed', value: formatCurrency(stats.revenueBilled), tab: 'invoices', icon: CreditCard, small: true },
   ];
 
@@ -35,13 +35,15 @@ function Dashboard({ onJump }) {
             <button
               key={c.label}
               onClick={() => onJump(c.tab)}
-              className="text-left bg-slate-900 border border-slate-800 hover:border-cyan-700 rounded-2xl p-5 transition-colors"
+              className="group text-left bg-white border border-slate-200 hover:border-cyan-300 hover:shadow-md hover:shadow-cyan-900/5 rounded-2xl p-5 transition-all duration-200 cursor-pointer"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">{c.label}</span>
-                <Icon className="w-4 h-4 text-slate-600" />
+                <span className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 group-hover:bg-cyan-50 group-hover:border-cyan-200 group-hover:text-cyan-700 transition-colors shrink-0">
+                  <Icon className="w-4 h-4" />
+                </span>
               </div>
-              <div className={`${c.small ? 'text-lg' : 'text-2xl'} font-bold text-white mt-2`}>{c.value}</div>
+              <div className={`${c.small ? 'text-lg' : 'text-2xl'} font-bold ${c.tone || 'text-blue-950'} mt-2`}>{c.value}</div>
               {c.sub && <div className="text-[11px] text-slate-500 mt-0.5">{c.sub}</div>}
             </button>
           );
@@ -53,9 +55,9 @@ function Dashboard({ onJump }) {
           <DataTable head={['Ref', 'Customer', 'Amount', 'Status']} empty="No orders yet.">
             {recentOrders.map((o) => (
               <tr key={o._id}>
-                <Td className="font-mono text-cyan-400">{o.reference}</Td>
-                <Td>{o.clinicName || o.customerName}</Td>
-                <Td>{formatCurrency(o.totalAmount)}</Td>
+                <Td className="font-mono font-semibold text-cyan-700">{o.reference}</Td>
+                <Td className="font-medium text-slate-900">{o.clinicName || o.customerName}</Td>
+                <Td className="font-medium text-slate-900">{formatCurrency(o.totalAmount)}</Td>
                 <Td><StatusPill status={o.status} /></Td>
               </tr>
             ))}
@@ -66,8 +68,8 @@ function Dashboard({ onJump }) {
           <DataTable head={['Ref', 'Clinic', 'Product', 'Status']} empty="No quote requests yet.">
             {recentQuotes.map((q) => (
               <tr key={q._id}>
-                <Td className="font-mono text-cyan-400">{q.reference}</Td>
-                <Td>{q.clinicName || q.name}</Td>
+                <Td className="font-mono font-semibold text-cyan-700">{q.reference}</Td>
+                <Td className="font-medium text-slate-900">{q.clinicName || q.name}</Td>
                 <Td>{q.product}</Td>
                 <Td><StatusPill status={q.status} /></Td>
               </tr>
@@ -85,8 +87,8 @@ function Dashboard({ onJump }) {
           <DataTable head={['Product', 'On hand', 'Reorder at', 'Suggested order']} empty="Nothing to reorder.">
             {lowStockItems.map((p) => (
               <tr key={p._id}>
-                <Td className="text-white font-semibold">{p.name}</Td>
-                <Td><span className={p.stock <= 0 ? 'text-red-400 font-bold' : 'text-amber-400 font-bold'}>{p.stock}</span></Td>
+                <Td className="text-slate-900 font-semibold">{p.name}</Td>
+                <Td><span className={p.stock <= 0 ? 'text-red-600 font-bold' : 'text-amber-600 font-bold'}>{p.stock}</span></Td>
                 <Td>{p.lowStockThreshold}</Td>
                 <Td>{p.reorderQuantity || '—'}</Td>
               </tr>
@@ -99,8 +101,8 @@ function Dashboard({ onJump }) {
         <DataTable head={['Ref', 'Clinic', 'Equipment', 'Priority', 'Engineer', 'Status']} empty="No open tickets. ">
           {recentTickets.map((t) => (
             <tr key={t._id}>
-              <Td className="font-mono text-cyan-400">{t.reference}</Td>
-              <Td>{t.clinicName || '—'}</Td>
+              <Td className="font-mono font-semibold text-cyan-700">{t.reference}</Td>
+              <Td className="font-medium text-slate-900">{t.clinicName || '—'}</Td>
               <Td>{t.equipment}</Td>
               <Td>{t.priority}</Td>
               <Td>{t.assignedEngineer || '—'}</Td>

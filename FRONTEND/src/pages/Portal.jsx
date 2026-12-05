@@ -60,9 +60,11 @@ export default function Portal() {
       <aside className="w-full lg:w-64 bg-blue-950 text-white shrink-0 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto p-4 lg:p-6 space-y-4 lg:space-y-8">
         <div className="flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-cyan-600 flex items-center justify-center font-bold text-white shadow-md shrink-0">
-              CD
-            </div>
+            <img
+              src="/CareDent_Logo.webp"
+              alt="CareDent"
+              className="h-10 w-auto object-contain shrink-0"
+            />
             <div className="min-w-0">
               <h3 className="font-bold text-base leading-tight">Customer Portal</h3>
               <span className="text-xs text-cyan-400 font-semibold truncate block">

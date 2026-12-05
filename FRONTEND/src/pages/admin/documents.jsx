@@ -50,7 +50,7 @@ function Documents({ notify }) {
       title="Documents" subtitle="Manuals, brochures and warranty certificates"
       loading={loading} error={error} reload={reload}
       action={
-        <label className="inline-flex items-center gap-1.5 rounded-lg text-xs font-semibold px-3 py-2 bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer transition-colors">
+        <label className="inline-flex items-center gap-1.5 rounded-xl text-xs font-semibold px-3.5 py-2 bg-blue-950 hover:bg-blue-900 text-white cursor-pointer transition-colors shadow-sm">
           {uploading ? <Spinner className="w-3.5 h-3.5 text-white" /> : <Upload className="w-3.5 h-3.5" />}
           <span>{uploading ? 'Uploading…' : 'Upload'}</span>
           <input type="file" accept="application/pdf,image/*" className="hidden" onChange={upload} disabled={uploading} />
@@ -60,17 +60,25 @@ function Documents({ notify }) {
       <DataTable head={['Title', 'Category', 'Size', 'Visibility', 'Uploaded', '']} empty="No documents uploaded yet.">
         {items.map((doc) => (
           <tr key={doc._id}>
-            <Td className="text-white font-semibold">{doc.title}</Td>
+            <Td className="text-slate-900 font-semibold">{doc.title}</Td>
             <Td>{doc.category}</Td>
             <Td>{doc.fileSize ? `${(doc.fileSize / 1048576).toFixed(1)} MB` : '—'}</Td>
-            <Td>{doc.isPublic ? 'Public' : (doc.user?.name || 'Private')}</Td>
+            <Td>
+              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                doc.isPublic
+                  ? 'bg-cyan-50 text-cyan-700 border-cyan-200'
+                  : 'bg-slate-100 text-slate-600 border-slate-200'
+              }`}>
+                {doc.isPublic ? 'Public' : (doc.user?.name || 'Private')}
+              </span>
+            </Td>
             <Td>{formatDate(doc.createdAt)}</Td>
             <Td>
               <div className="flex items-center gap-1.5 justify-end">
                 <a
                   href={fileUrl(doc.fileUrl)}
                   target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg text-xs font-semibold px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl text-xs font-semibold px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-cyan-300 hover:text-cyan-700 transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
                 </a>

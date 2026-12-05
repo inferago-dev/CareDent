@@ -150,7 +150,7 @@ export default function Contact() {
                 <div className="p-7 space-y-6">
                   {/* Header */}
                   <div className="flex items-center gap-3">
-                    <img src="/Logo_Badge.png" alt="Care Dent" className="w-10 h-10 object-contain shrink-0" />
+                    <img src="/CareDent_Logo.webp" alt="CareDent" className="w-10 h-10 object-contain shrink-0" />
                     <div>
                       <h3 className="font-medium tracking-tight text-slate-900">Care Dent</h3>
                       <p className="text-xs text-slate-500 tracking-tight">Founded by Mr. Sivakumar</p>

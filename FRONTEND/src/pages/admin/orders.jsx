@@ -80,13 +80,13 @@ function Orders({ notify }) {
         <DataTable head={['Ref', 'Customer', 'Items', 'Amount', 'Placed', 'Status', '']} empty="No orders yet.">
           {items.map((o) => (
             <tr key={o._id}>
-              <Td className="font-mono text-cyan-400">{o.reference}</Td>
+              <Td className="font-mono font-semibold text-cyan-700">{o.reference}</Td>
               <Td>
-                <div className="text-white font-semibold">{o.clinicName || o.customerName}</div>
+                <div className="text-slate-900 font-semibold">{o.clinicName || o.customerName}</div>
                 <div className="text-[11px] text-slate-500">{o.phone}</div>
               </Td>
               <Td>{o.items.map((i) => `${i.name} ×${i.quantity}`).join(', ')}</Td>
-              <Td>{formatCurrency(o.totalAmount)}</Td>
+              <Td className="font-medium text-slate-900">{formatCurrency(o.totalAmount)}</Td>
               <Td>{formatDate(o.createdAt)}</Td>
               <Td><StatusPill status={o.status} /></Td>
               <Td>
@@ -127,11 +127,11 @@ function Orders({ notify }) {
                 <input type="date" className={inputClass} value={dateInput(editing.installationDate)} onChange={(e) => setEditing({ ...editing, installationDate: e.target.value })} />
               </Field>
             </div>
-            <div className="pt-2 border-t border-slate-800">
+            <div className="pt-3 border-t border-slate-200">
               <div className="text-[11px] font-bold uppercase text-slate-500 mb-2">History</div>
-              <ul className="space-y-1.5 text-xs text-slate-400">
+              <ul className="space-y-1.5 text-xs text-slate-600">
                 {editing.timeline?.map((t, i) => (
-                  <li key={i}><span className="text-slate-200">{t.status}</span> — {t.note} <span className="text-slate-600">{formatDateTime(t.at)}</span></li>
+                  <li key={i}><span className="text-slate-900 font-semibold">{t.status}</span> — {t.note} <span className="text-slate-400">{formatDateTime(t.at)}</span></li>
                 ))}
               </ul>
             </div>

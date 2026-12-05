@@ -2,15 +2,15 @@ import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 import useBodyScrollLock from '../../hooks/useBodyScrollLock';
 
-/* Dark-theme building blocks shared by every admin screen. */
+/* Light-mode building blocks shared by every admin screen. */
 
 export function Panel({ title, subtitle, action, children, className = '' }) {
   return (
-    <section className={`bg-slate-900 border border-slate-800 rounded-2xl ${className}`}>
+    <section className={`bg-white border border-slate-200 rounded-2xl shadow-sm ${className}`}>
       {(title || action) && (
-        <header className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-800">
+        <header className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-slate-200">
           <div>
-            <h3 className="text-sm font-bold text-white">{title}</h3>
+            <h3 className="text-base font-semibold tracking-tight text-blue-950">{title}</h3>
             {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
           </div>
           {action}
@@ -30,30 +30,30 @@ export function DataTable({ head, children, empty }) {
     <div className="overflow-x-auto -mx-6 px-6">
       <table className="w-full text-left border-collapse text-xs min-w-[640px]">
         <thead>
-          <tr className="text-slate-500 font-bold uppercase border-b border-slate-800">
-            {head.map((h, i) => <th key={i} className="py-3 pr-4 whitespace-nowrap">{h}</th>)}
+          <tr className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-y border-slate-200">
+            {head.map((h, i) => <th key={i} className="py-3 px-3 first:pl-4 last:pr-4 whitespace-nowrap">{h}</th>)}
           </tr>
         </thead>
-        <tbody className="text-slate-300">{children}</tbody>
+        <tbody className="text-slate-600 [&>tr]:transition-colors [&>tr:hover]:bg-slate-50/80">{children}</tbody>
       </table>
     </div>
   );
 }
 
 export function Td({ children, className = '' }) {
-  return <td className={`py-3 pr-4 border-b border-slate-800/70 align-top ${className}`}>{children}</td>;
+  return <td className={`py-3.5 px-3 first:pl-4 last:pr-4 border-b border-slate-100 align-top ${className}`}>{children}</td>;
 }
 
 export function Btn({ children, variant = 'primary', className = '', ...props }) {
   const styles = {
-    primary: 'bg-cyan-600 hover:bg-cyan-500 text-white',
-    ghost: 'bg-slate-800 hover:bg-slate-700 text-slate-200',
-    danger: 'bg-red-600/90 hover:bg-red-600 text-white',
+    primary: 'bg-blue-950 hover:bg-blue-900 text-white shadow-sm',
+    ghost: 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-cyan-300 hover:text-cyan-700',
+    danger: 'bg-red-50 hover:bg-red-100 text-red-600 border border-red-200',
   };
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold px-3 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${styles[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold px-3.5 py-2 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${styles[variant]} ${className}`}
       {...props}
     >
       {children}
@@ -64,7 +64,7 @@ export function Btn({ children, variant = 'primary', className = '', ...props })
 export function Field({ label, children, hint }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{label}</span>
+      <span className="text-[11px] font-bold uppercase tracking-wide text-slate-600">{label}</span>
       {children}
       {hint && <span className="block text-[11px] text-slate-500">{hint}</span>}
     </label>
@@ -72,7 +72,7 @@ export function Field({ label, children, hint }) {
 }
 
 export const inputClass =
-  'w-full px-3 py-2 text-sm bg-slate-950 border border-slate-700 rounded-lg text-slate-100 placeholder:text-slate-600 focus:border-cyan-500 outline-none disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-colors disabled:opacity-50 disabled:bg-slate-100';
 
 export function Modal({ open, onClose, title, children, footer, wide = false }) {
   useEffect(() => {
@@ -88,20 +88,20 @@ export function Modal({ open, onClose, title, children, footer, wide = false }) 
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-blue-950/50 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       role="dialog"
       aria-modal="true"
     >
-      <div className={`bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl w-full my-8 ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
-        <header className="flex items-center justify-between px-6 py-4 border-b border-slate-800">
-          <h3 className="text-sm font-bold text-white">{title}</h3>
-          <button onClick={onClose} aria-label="Close" className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5">
+      <div className={`bg-white border border-slate-200 rounded-3xl shadow-2xl w-full my-8 overflow-hidden ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
+        <header className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white">
+          <h3 className="text-base font-semibold tracking-tight text-blue-950">{title}</h3>
+          <button onClick={onClose} aria-label="Close" className="w-8 h-8 rounded-full border border-slate-200 text-slate-500 hover:text-blue-950 hover:bg-slate-50 flex items-center justify-center transition-colors cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </header>
-        <div className="p-6 space-y-4 max-h-[min(70vh,calc(100dvh-12rem))] overflow-y-auto">{children}</div>
-        {footer && <footer className="flex items-center justify-end gap-2 px-6 py-4 border-t border-slate-800">{footer}</footer>}
+        <div className="p-6 space-y-4 max-h-[min(70vh,calc(100dvh-12rem))] overflow-y-auto text-slate-700">{children}</div>
+        {footer && <footer className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-slate-200 bg-slate-50">{footer}</footer>}
       </div>
     </div>
   );
@@ -116,10 +116,10 @@ export function Toast({ message, tone = 'ok', onDismiss }) {
 
   if (!message) return null;
   return (
-    <div className={`fixed bottom-6 right-6 z-[60] px-4 py-3 rounded-xl text-sm shadow-2xl border ${
+    <div className={`fixed bottom-6 right-6 z-[60] px-4 py-3 rounded-2xl text-sm font-medium shadow-xl border ${
       tone === 'error'
-        ? 'bg-red-950 border-red-800 text-red-200'
-        : 'bg-slate-900 border-cyan-700 text-cyan-100'
+        ? 'bg-red-50 border-red-200 text-red-700'
+        : 'bg-white border-cyan-200 text-blue-950'
     }`}>
       {message}
     </div>

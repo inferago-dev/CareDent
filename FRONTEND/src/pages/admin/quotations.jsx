@@ -59,15 +59,15 @@ function Quotations({ notify }) {
         <DataTable head={['Ref', 'Clinic / contact', 'Product', 'Qty', 'Received', 'Amount', 'Status', '']} empty="No quote requests yet.">
           {items.map((q) => (
             <tr key={q._id}>
-              <Td className="font-mono text-cyan-400">{q.reference}</Td>
+              <Td className="font-mono font-semibold text-cyan-700">{q.reference}</Td>
               <Td>
-                <div className="text-white font-semibold">{q.clinicName || q.name}</div>
+                <div className="text-slate-900 font-semibold">{q.clinicName || q.name}</div>
                 <div className="text-[11px] text-slate-500">{q.phone} · {q.email}</div>
               </Td>
               <Td>{q.product}</Td>
               <Td>{q.quantity}</Td>
               <Td>{formatDate(q.createdAt)}</Td>
-              <Td>{q.quotedAmount ? formatCurrency(q.quotedAmount) : '—'}</Td>
+              <Td className="font-medium text-slate-900">{q.quotedAmount ? formatCurrency(q.quotedAmount) : '—'}</Td>
               <Td><StatusPill status={q.status} /></Td>
               <Td><div className="flex justify-end"><Btn variant="ghost" onClick={() => { setEditing({ ...q, quotedAmount: q.quotedAmount ?? '' }); setFormError(null); }}>Open</Btn></div></Td>
             </tr>
@@ -83,11 +83,11 @@ function Quotations({ notify }) {
         {editing && (
           <>
             {formError && <ErrorLine message={formError} />}
-            <div className="rounded-lg bg-slate-950 border border-slate-800 p-4 text-xs space-y-1 text-slate-400">
-              <div><span className="text-slate-500">Product:</span> <span className="text-slate-200">{editing.product} ×{editing.quantity}</span></div>
-              <div><span className="text-slate-500">Contact:</span> <span className="text-slate-200">{editing.name}</span> · {editing.phone} · {editing.email}</div>
-              {editing.address && <div><span className="text-slate-500">Address:</span> {editing.address}</div>}
-              {editing.notes && <div><span className="text-slate-500">Notes:</span> {editing.notes}</div>}
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs space-y-1.5 text-slate-600">
+              <div><span className="text-slate-500 font-medium">Product:</span> <span className="text-slate-900 font-semibold">{editing.product} ×{editing.quantity}</span></div>
+              <div><span className="text-slate-500 font-medium">Contact:</span> <span className="text-slate-900 font-semibold">{editing.name}</span> · {editing.phone} · {editing.email}</div>
+              {editing.address && <div><span className="text-slate-500 font-medium">Address:</span> {editing.address}</div>}
+              {editing.notes && <div><span className="text-slate-500 font-medium">Notes:</span> {editing.notes}</div>}
             </div>
             <Field label="Status" hint="Setting this to 'Quoted' emails the customer their quotation.">
               <select className={inputClass} value={editing.status} onChange={(e) => setEditing({ ...editing, status: e.target.value })}>
@@ -105,15 +105,15 @@ function Quotations({ notify }) {
             <Field label="Internal notes"><textarea rows={3} className={inputClass} value={editing.adminNotes || ''} onChange={(e) => setEditing({ ...editing, adminNotes: e.target.value })} /></Field>
 
             {editing.adminReply?.message && (
-              <div className="rounded-lg bg-cyan-950/30 border border-cyan-900/50 p-4 text-xs space-y-1">
-                <div className="text-cyan-400 font-semibold uppercase tracking-wide text-[10px]">
+              <div className="rounded-xl bg-cyan-50 border border-cyan-200 p-4 text-xs space-y-1">
+                <div className="text-cyan-700 font-bold uppercase tracking-wide text-[10px]">
                   Last reply sent {formatDateTime(editing.adminReply.sentAt)}
                 </div>
-                <p className="text-slate-300 whitespace-pre-wrap leading-relaxed">{editing.adminReply.message}</p>
+                <p className="text-slate-700 whitespace-pre-wrap leading-relaxed">{editing.adminReply.message}</p>
               </div>
             )}
 
-            <div className="pt-2 border-t border-slate-800 space-y-2">
+            <div className="pt-3 border-t border-slate-200 space-y-2">
               <Field label="Email the customer" hint="Sends now, separate from Save above. Mentions we'll also call to follow up.">
                 <textarea
                   rows={3}

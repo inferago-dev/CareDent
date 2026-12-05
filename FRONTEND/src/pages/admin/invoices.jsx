@@ -64,11 +64,11 @@ function Invoices({ notify }) {
         <DataTable head={['Ref', 'Customer', 'Description', 'Issued', 'Amount', 'Paid', 'Status', '']} empty="No invoices yet.">
           {items.map((inv) => (
             <tr key={inv._id}>
-              <Td className="font-mono text-cyan-400">{inv.reference}</Td>
-              <Td>{inv.clinicName || inv.customerName}</Td>
+              <Td className="font-mono font-semibold text-cyan-700">{inv.reference}</Td>
+              <Td className="font-medium text-slate-900">{inv.clinicName || inv.customerName}</Td>
               <Td>{inv.description || '—'}</Td>
               <Td>{formatDate(inv.issuedOn)}</Td>
-              <Td>{formatCurrency(inv.amount)}</Td>
+              <Td className="font-medium text-slate-900">{formatCurrency(inv.amount)}</Td>
               <Td>{formatCurrency(inv.amountPaid)}</Td>
               <Td><StatusPill status={inv.status} /></Td>
               <Td><div className="flex justify-end"><Btn variant="ghost" onClick={() => { setPaying({ ...inv, amountPaid: inv.amountPaid, paymentMethod: inv.paymentMethod || 'Bank Transfer' }); setFormError(null); }}>Payment</Btn></div></Td>
@@ -110,9 +110,9 @@ function Invoices({ notify }) {
         {paying && (
           <>
             {formError && <ErrorLine message={formError} />}
-            <div className="rounded-lg bg-slate-950 border border-slate-800 p-4 text-xs text-slate-400">
-              Invoice total <span className="text-slate-200 font-semibold">{formatCurrency(paying.amount)}</span> ·
-              currently paid <span className="text-slate-200 font-semibold">{formatCurrency(paying.amountPaid)}</span>
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600">
+              Invoice total <span className="text-slate-900 font-semibold">{formatCurrency(paying.amount)}</span> ·
+              currently paid <span className="text-slate-900 font-semibold">{formatCurrency(paying.amountPaid)}</span>
             </div>
             <Field label="Amount received to date (₹)" hint="Enter the cumulative amount, not just this instalment.">
               <input type="number" min="0" className={inputClass} value={paying.amountPaid} onChange={(e) => setPaying({ ...paying, amountPaid: e.target.value })} />

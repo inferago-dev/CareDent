@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { AlertCircle, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { adminApi } from '../../lib/api';
 import { Spinner } from '../../components/ui';
 import { Btn, DataTable, Field, Modal, Td, inputClass } from '../../components/admin/AdminBits';
-import { ListShell } from './shared';
+import { ErrorLine, ListShell } from './shared';
 import { stockTone, useAdminList } from './helpers';
 
 const EMPTY_PRODUCT = {
@@ -70,7 +70,7 @@ function Products({ notify }) {
           {items.map((p) => (
             <tr key={p._id}>
               <Td>
-                <div className="font-semibold text-white">{p.name}</div>
+                <div className="font-semibold text-slate-900">{p.name}</div>
                 <div className="text-[11px] text-slate-500 font-mono">{p.slug}</div>
               </Td>
               <Td className="capitalize">{p.kind}</Td>
@@ -78,7 +78,11 @@ function Products({ notify }) {
               <Td><span className={`font-bold ${stockTone(p)}`}>{p.stock ?? 0}</span></Td>
               <Td>{p.sortOrder}</Td>
               <Td>
-                <span className={`text-[11px] font-bold ${p.isActive ? 'text-emerald-400' : 'text-slate-600'}`}>
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                  p.isActive
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-slate-100 text-slate-500 border-slate-200'
+                }`}>
                   {p.isActive ? 'Live' : 'Archived'}
                 </span>
               </Td>
@@ -110,12 +114,7 @@ function Products({ notify }) {
       >
         {editing && (
           <>
-            {formError && (
-              <div className="flex items-start gap-2 rounded-lg border border-red-800 bg-red-950/50 px-3 py-2">
-                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                <p className="text-xs text-red-200">{formError}</p>
-              </div>
-            )}
+            {formError && <ErrorLine message={formError} />}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Name"><input className={inputClass} value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></Field>
               <Field label="Slug" hint="URL segment, e.g. gamma-premium">

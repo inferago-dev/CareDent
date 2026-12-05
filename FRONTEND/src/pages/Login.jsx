@@ -237,9 +237,8 @@ export default function Login() {
           <Reveal className="space-y-6">
             <Link to="/" className="inline-block">
               <img
-                src="/Logo_Lockup.png"
-                alt="Care Dent"
-                width="152" height="192"
+                src="/CareDent_Logo.webp"
+                alt="CareDent"
                 className="h-14 w-auto object-contain"
               />
             </Link>
