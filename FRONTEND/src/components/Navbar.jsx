@@ -130,17 +130,24 @@ export default function Navbar({ onOpenQuoteModal }) {
             from reaching the page behind them. */}
         <div aria-hidden="true" className={`absolute inset-0 -z-10 pointer-events-none transition-all duration-500 ${headerBg}`} />
         <div className="container-page max-w-7xl">
-          <div className="relative flex items-center justify-between h-24 gap-4">
+          {/* Tablet & Desktop Centered Brand Title above navbar */}
+          <div className="hidden md:flex items-center justify-center pt-2.5 pb-0.5">
+            <Link
+              to="/"
+              className="text-lg xl:text-xl font-semibold tracking-tight text-white hover:text-cyan-400 transition-colors whitespace-nowrap"
+            >
+              CareDent
+            </Link>
+          </div>
+
+          <div className="relative flex items-center justify-between h-24 md:h-20 gap-4">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <Link to="/" className="flex items-center shrink-0">
               <img
                 src="/CareDent_Logo.webp"
                 alt="CareDent"
                 className="h-14 sm:h-16 w-auto object-contain"
               />
-              <span className="hidden md:inline-block text-lg xl:text-xl font-semibold tracking-tight text-white whitespace-nowrap">
-                CareDent
-              </span>
             </Link>
 
             {/* Mobile Centered Title */}
@@ -152,14 +159,14 @@ export default function Navbar({ onOpenQuoteModal }) {
             </Link>
 
             {/* Desktop Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-3.5 xl:gap-6">
+            <nav className="hidden lg:flex items-center gap-4 xl:gap-7">
               {navLinks.map((link) => {
                 const active = isLinkActive(link.path);
                 if (link.hasDropdown) {
                   return (
                     <div
                       key={link.name}
-                      className="relative h-24 flex items-center group shrink-0"
+                      className="relative h-24 md:h-20 flex items-center group shrink-0"
                       onMouseEnter={() => setMegaMenuOpen(true)}
                       onMouseLeave={() => setMegaMenuOpen(false)}
                     >
@@ -178,7 +185,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                       {/* Products Mega-Menu — unified transparent glass panel, no split */}
                       {shouldRenderMegaMenu && (
                         <div
-                          className={`absolute top-24 left-1/2 -translate-x-1/2 w-[560px] backdrop-blur-2xl bg-blue-950/60 border border-white/10 rounded-2xl overflow-hidden ${megaMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
+                          className={`absolute top-24 md:top-20 left-1/2 -translate-x-1/2 w-[560px] backdrop-blur-2xl bg-blue-950/60 border border-white/10 rounded-2xl overflow-hidden ${megaMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
                         >
                           <div className="grid grid-cols-2 divide-x divide-white/10">
                             {/* Popular Models */}
@@ -335,7 +342,7 @@ export default function Navbar({ onOpenQuoteModal }) {
         {shouldRenderMobileMenu && (
           <div
             id="mobile-nav"
-            className={`lg:hidden border-t border-white/10 backdrop-blur-2xl bg-blue-950/85 px-6 pt-4 pb-8 space-y-6 origin-top max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain ${mobileMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
+            className={`lg:hidden border-t border-white/10 backdrop-blur-2xl bg-blue-950/85 px-6 pt-4 pb-8 space-y-6 origin-top max-h-[calc(100dvh-6rem)] md:max-h-[calc(100dvh-7.5rem)] overflow-y-auto overscroll-contain ${mobileMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
           >
             <div className="space-y-1">
               {navLinks.map((link) => {
