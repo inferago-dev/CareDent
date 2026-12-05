@@ -41,7 +41,7 @@ export default function Hero({ onOpenQuoteModal }) {
     return () => observer.disconnect();
   }, []);
   return (
-    <section className="relative overflow-hidden text-white bg-blue-950 pt-28 md:pt-36 pb-10 lg:pt-24 lg:pb-0 lg:h-screen lg:flex lg:items-center">
+    <section className="relative overflow-hidden text-white bg-blue-950 pt-32 md:pt-44 pb-10 lg:pt-32 lg:pb-0 lg:h-screen lg:flex lg:items-center">
       {/* Concentric circles pattern */}
       <svg
         className={`absolute -right-72 top-1/2 -translate-y-1/2 w-[600px] h-[600px] sm:w-[1200px] sm:h-[1200px] pointer-events-none transition-opacity duration-500 mask-[linear-gradient(to_right,transparent,black_40%)] ${isBlurVisible ? 'opacity-100' : 'opacity-0'}`}

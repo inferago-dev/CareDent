@@ -18,9 +18,9 @@ const PRODUCT_CATEGORIES = [
 
 // One row style for every dropdown item, so the products and account menus match.
 const MENU_ITEM =
-  'group/item flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors';
+  'group/item flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-800 hover:bg-slate-100 hover:text-cyan-700 transition-colors';
 const MENU_ARROW =
-  'w-3.5 h-3.5 shrink-0 text-white/0 group-hover/item:text-white -translate-x-1 group-hover/item:translate-x-0 transition-all';
+  'w-3.5 h-3.5 shrink-0 text-slate-400 opacity-0 group-hover/item:opacity-100 group-hover/item:text-cyan-700 -translate-x-1 group-hover/item:translate-x-0 transition-all';
 
 const initials = (name = '') =>
   name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'U';
@@ -110,16 +110,12 @@ export default function Navbar({ onOpenQuoteModal }) {
   /*
    * Navbar background strategy:
    *
-   * The site has both dark-hero pages (/) and white-bg pages (/contact, /about…).
-   * A fully transparent navbar puts white text on a white background on those pages.
-   *
-   * Solution: always apply a top-of-page gradient that fades from dark → transparent,
-   * giving the white nav text a dark backdrop without covering the page content.
-   * Once the user scrolls down, switch to a frosted-glass dark panel.
+   * Crisp white frosted bar with high-contrast black links and blue CareDent
+   * branding across both dark-hero pages (/) and light-bg pages.
    */
   const headerBg = scrolled
-    ? 'bg-blue-950/90 backdrop-blur-xl border-b border-white/10 shadow-lg shadow-blue-950/20'
-    : 'bg-gradient-to-b from-blue-950/70 via-blue-950/30 to-transparent backdrop-blur-sm';
+    ? 'bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-md shadow-slate-900/5'
+    : 'bg-white/95 backdrop-blur-md border-b border-slate-200/80';
 
   return (
     <>
@@ -131,29 +127,29 @@ export default function Navbar({ onOpenQuoteModal }) {
         <div aria-hidden="true" className={`absolute inset-0 -z-10 pointer-events-none transition-all duration-500 ${headerBg}`} />
         <div className="container-page max-w-7xl">
           {/* Tablet & Desktop Centered Brand Title above navbar */}
-          <div className="hidden md:flex items-center justify-center pt-2.5 pb-0.5">
+          <div className="hidden md:flex items-center justify-center pt-5 pb-1">
             <Link
               to="/"
-              className="text-lg xl:text-xl font-semibold tracking-tight text-white hover:text-cyan-400 transition-colors whitespace-nowrap"
+              className="text-2xl xl:text-[26px] font-bold tracking-tight leading-none text-blue-950 hover:text-cyan-700 transition-colors whitespace-nowrap"
             >
               CareDent
             </Link>
           </div>
 
-          <div className="relative flex items-center justify-between h-24 md:h-20 gap-4">
+          <div className="relative flex items-center justify-between h-24 md:h-[84px] gap-4">
             {/* Logo */}
-            <Link to="/" className="flex items-center shrink-0">
+            <Link to="/" className="flex items-center shrink-0 py-1">
               <img
                 src="/CareDent_Logo.webp"
                 alt="CareDent"
-                className="h-14 sm:h-16 w-auto object-contain"
+                className="h-16 sm:h-[72px] w-auto object-contain"
               />
             </Link>
 
             {/* Mobile Centered Title */}
             <Link
               to="/"
-              className="md:hidden absolute left-1/2 -translate-x-1/2 text-lg font-semibold tracking-tight text-white whitespace-nowrap"
+              className="md:hidden absolute left-1/2 -translate-x-1/2 text-xl font-bold tracking-tight text-blue-950 whitespace-nowrap"
             >
               CareDent
             </Link>
@@ -166,13 +162,13 @@ export default function Navbar({ onOpenQuoteModal }) {
                   return (
                     <div
                       key={link.name}
-                      className="relative h-24 md:h-20 flex items-center group shrink-0"
+                      className="relative h-24 md:h-[84px] flex items-center group shrink-0"
                       onMouseEnter={() => setMegaMenuOpen(true)}
                       onMouseLeave={() => setMegaMenuOpen(false)}
                     >
                       <button
                         onClick={() => navigate('/products')}
-                        className={`flex items-center gap-1 text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap transition-colors ${active ? 'text-cyan-400' : 'text-white/90 group-hover:text-cyan-400'
+                        className={`flex items-center gap-1 text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap transition-colors ${active ? 'text-cyan-700 font-semibold' : 'text-black group-hover:text-cyan-700'
                           }`}
                       >
                         {link.name}
@@ -182,15 +178,15 @@ export default function Navbar({ onOpenQuoteModal }) {
                         />
                       </button>
 
-                      {/* Products Mega-Menu — unified transparent glass panel, no split */}
+                      {/* Products Mega-Menu — unified light glass panel */}
                       {shouldRenderMegaMenu && (
                         <div
-                          className={`absolute top-24 md:top-20 left-1/2 -translate-x-1/2 w-[560px] backdrop-blur-2xl bg-blue-950/60 border border-white/10 rounded-2xl overflow-hidden ${megaMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
+                          className={`absolute top-24 md:top-[84px] left-1/2 -translate-x-1/2 w-[560px] backdrop-blur-2xl bg-white/95 border border-slate-200 shadow-xl rounded-2xl overflow-hidden ${megaMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
                         >
-                          <div className="grid grid-cols-2 divide-x divide-white/10">
+                          <div className="grid grid-cols-2 divide-x divide-slate-200">
                             {/* Popular Models */}
                             <div className="p-4">
-                              <p className="px-3 pt-1 pb-3 text-xs uppercase tracking-widest text-slate-400">Popular Models</p>
+                              <p className="px-3 pt-1 pb-3 text-xs uppercase tracking-widest text-slate-500 font-semibold">Popular Models</p>
                               {chairs.slice(0, 4).map((chair) => (
                                 <Link
                                   key={chair._id || chair.id}
@@ -206,7 +202,7 @@ export default function Navbar({ onOpenQuoteModal }) {
 
                             {/* Categories */}
                             <div className="p-4">
-                              <p className="px-3 pt-1 pb-3 text-xs uppercase tracking-widest text-slate-400">Categories</p>
+                              <p className="px-3 pt-1 pb-3 text-xs uppercase tracking-widest text-slate-500 font-semibold">Categories</p>
                               {PRODUCT_CATEGORIES.map(({ label, query }) => (
                                 <Link
                                   key={query}
@@ -224,10 +220,10 @@ export default function Navbar({ onOpenQuoteModal }) {
                           <Link
                             to="/products"
                             onClick={() => setMegaMenuOpen(false)}
-                            className="group/all flex items-center justify-between gap-3 px-7 py-4 border-t border-white/10 text-sm font-medium text-white hover:bg-white/5 transition-colors"
+                            className="group/all flex items-center justify-between gap-3 px-7 py-4 border-t border-slate-200 text-sm font-medium text-blue-950 hover:bg-slate-50 transition-colors"
                           >
                             <span>View all products</span>
-                            <span className="w-7 h-7 rounded-full bg-white text-blue-950 flex items-center justify-center">
+                            <span className="w-7 h-7 rounded-full bg-blue-950 text-white flex items-center justify-center">
                               <ArrowUpRight className="w-3.5 h-3.5 group-hover/all:translate-x-0.5 group-hover/all:-translate-y-0.5 transition-transform" />
                             </span>
                           </Link>
@@ -240,7 +236,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                   <Link
                     key={link.name}
                     to={link.path}
-                    className={`text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap shrink-0 transition-colors ${active ? 'text-cyan-400' : 'text-white/90 hover:text-cyan-400'
+                    className={`text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap shrink-0 transition-colors ${active ? 'text-cyan-700 font-semibold' : 'text-black hover:text-cyan-700'
                       }`}
                   >
                     {link.name}
@@ -258,9 +254,9 @@ export default function Navbar({ onOpenQuoteModal }) {
                     onClick={() => setAccountMenuOpen((v) => !v)}
                     aria-expanded={accountMenuOpen}
                     aria-haspopup="menu"
-                    className="flex items-center gap-2 text-sm font-medium text-white/90 hover:text-cyan-400 transition-colors"
+                    className="flex items-center gap-2 text-sm font-medium text-black hover:text-cyan-700 transition-colors"
                   >
-                    <span className="w-7 h-7 rounded-full bg-cyan-600 text-white flex items-center justify-center text-[11px] font-bold shrink-0">
+                    <span className="w-7 h-7 rounded-full bg-blue-950 text-white flex items-center justify-center text-[11px] font-bold shrink-0">
                       {initials(user?.name)}
                     </span>
                     <span className="max-w-[110px] truncate">{user?.name?.split(' ')[0] || 'Account'}</span>
@@ -268,14 +264,14 @@ export default function Navbar({ onOpenQuoteModal }) {
                   </button>
 
                   {accountMenuOpen && (
-                    <div className="absolute right-0 top-full mt-3 w-64 backdrop-blur-2xl bg-blue-950/60 border border-white/10 rounded-2xl overflow-hidden animate-drop-in">
-                      <div className="flex items-center gap-3 px-5 py-4 border-b border-white/10">
-                        <span className="w-9 h-9 rounded-full bg-white text-blue-950 flex items-center justify-center text-xs font-bold shrink-0">
+                    <div className="absolute right-0 top-full mt-3 w-64 backdrop-blur-2xl bg-white/95 border border-slate-200 shadow-xl rounded-2xl overflow-hidden animate-drop-in">
+                      <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200">
+                        <span className="w-9 h-9 rounded-full bg-blue-950 text-white flex items-center justify-center text-xs font-bold shrink-0">
                           {initials(user?.name)}
                         </span>
                         <div className="min-w-0">
-                          <div className="text-sm font-medium text-white truncate">{user?.name}</div>
-                          <div className="text-xs text-slate-400 truncate">{user?.email}</div>
+                          <div className="text-sm font-medium text-slate-900 truncate">{user?.name}</div>
+                          <div className="text-xs text-slate-500 truncate">{user?.email}</div>
                         </div>
                       </div>
                       <div className="p-2">
@@ -292,7 +288,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                         </Link>
                         <button
                           onClick={handleSignOut}
-                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors"
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
                         >
                           <LogOut className="w-4 h-4" />
                           <span>Sign out</span>
@@ -304,18 +300,18 @@ export default function Navbar({ onOpenQuoteModal }) {
               ) : (
                 <Link
                   to="/login"
-                  className="flex items-center gap-1.5 text-sm font-medium text-white/90 hover:text-cyan-400 transition-colors"
+                  className="flex items-center gap-1.5 text-sm font-medium text-black hover:text-cyan-700 transition-colors"
                 >
                   <User className="w-4 h-4" />
                   <span>Login</span>
                 </Link>
               )}
 
-              <div className="w-px h-5 bg-white/20" />
+              <div className="w-px h-5 bg-slate-200" />
 
               <button
                 onClick={() => onOpenQuoteModal && onOpenQuoteModal()}
-                className="inline-flex items-center gap-2 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white text-[13px] xl:text-sm px-4 xl:px-5 py-2 xl:py-2.5 whitespace-nowrap transition-all duration-300 hover:-translate-y-0.5 shadow-lg shadow-cyan-600/20 hover:shadow-cyan-500/30 active:scale-95"
+                className="inline-flex items-center gap-2 rounded-full bg-cyan-600 hover:bg-cyan-700 text-white text-[13px] xl:text-sm font-medium px-4 xl:px-5 py-2 xl:py-2.5 whitespace-nowrap transition-all duration-300 hover:-translate-y-0.5 shadow-md shadow-cyan-600/20 hover:shadow-cyan-700/25 active:scale-95"
               >
                 <span>Request Quote</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
@@ -326,7 +322,7 @@ export default function Navbar({ onOpenQuoteModal }) {
             <div className="flex lg:hidden items-center gap-1">
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 text-white/90 hover:text-cyan-400 transition-transform duration-200"
+                className="p-2 text-black hover:text-cyan-700 transition-transform duration-200"
                 style={{ transform: mobileMenuOpen ? 'rotate(90deg)' : 'rotate(0deg)' }}
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={mobileMenuOpen}
@@ -342,7 +338,7 @@ export default function Navbar({ onOpenQuoteModal }) {
         {shouldRenderMobileMenu && (
           <div
             id="mobile-nav"
-            className={`lg:hidden border-t border-white/10 backdrop-blur-2xl bg-blue-950/85 px-6 pt-4 pb-8 space-y-6 origin-top max-h-[calc(100dvh-6rem)] md:max-h-[calc(100dvh-7.5rem)] overflow-y-auto overscroll-contain ${mobileMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
+            className={`lg:hidden border-t border-slate-200 backdrop-blur-2xl bg-white/95 shadow-xl px-6 pt-4 pb-8 space-y-6 origin-top max-h-[calc(100dvh-6rem)] md:max-h-[calc(100dvh-8.25rem)] overflow-y-auto overscroll-contain ${mobileMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
           >
             <div className="space-y-1">
               {navLinks.map((link) => {
@@ -351,7 +347,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                   <Link
                     key={link.name}
                     to={link.path}
-                    className={`block py-3 text-base font-medium transition-colors ${active ? 'text-cyan-400' : 'text-white/80 hover:text-cyan-400'
+                    className={`block py-3 text-base font-medium transition-colors ${active ? 'text-cyan-700 font-semibold' : 'text-black hover:text-cyan-700'
                       }`}
                   >
                     {link.name}
@@ -360,28 +356,28 @@ export default function Navbar({ onOpenQuoteModal }) {
               })}
             </div>
 
-            <div className="pt-4 border-t border-white/10 space-y-3">
+            <div className="pt-4 border-t border-slate-200 space-y-3">
               {isAuthenticated ? (
                 <>
                   <div className="flex items-center gap-3 px-1 pb-1">
-                    <span className="w-9 h-9 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                    <span className="w-9 h-9 rounded-full bg-blue-950 text-white flex items-center justify-center text-xs font-bold shrink-0">
                       {initials(user?.name)}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-white truncate">{user?.name}</div>
-                      <div className="text-xs text-slate-400 truncate">{user?.email}</div>
+                      <div className="text-sm font-semibold text-slate-900 truncate">{user?.name}</div>
+                      <div className="text-xs text-slate-500 truncate">{user?.email}</div>
                     </div>
                   </div>
                   <Link
                     to={isAdmin ? '/admin' : '/portal'}
-                    className="w-full flex items-center justify-center gap-2 rounded-full border border-white/20 py-2.5 text-white/80 font-medium text-sm hover:border-cyan-400 hover:text-cyan-400 transition-colors"
+                    className="w-full flex items-center justify-center gap-2 rounded-full border border-slate-300 py-2.5 text-slate-800 font-medium text-sm hover:border-cyan-600 hover:text-cyan-700 transition-colors"
                   >
                     <LayoutDashboard className="w-4 h-4" />
                     <span>{isAdmin ? 'Admin Dashboard' : 'My Account'}</span>
                   </Link>
                   <button
                     onClick={handleSignOut}
-                    className="w-full flex items-center justify-center gap-2 rounded-full border border-red-400/30 text-red-400 py-2.5 font-medium text-sm hover:bg-red-950/30 transition-colors"
+                    className="w-full flex items-center justify-center gap-2 rounded-full border border-red-200 text-red-600 py-2.5 font-medium text-sm hover:bg-red-50 transition-colors"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>Sign out</span>
@@ -390,7 +386,7 @@ export default function Navbar({ onOpenQuoteModal }) {
               ) : (
                 <Link
                   to="/login"
-                  className="w-full flex items-center justify-center gap-2 rounded-full border border-white/20 py-2.5 text-white/80 font-medium text-sm hover:border-cyan-400 hover:text-cyan-400 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 rounded-full border border-slate-300 py-2.5 text-slate-800 font-medium text-sm hover:border-cyan-600 hover:text-cyan-700 transition-colors"
                 >
                   <User className="w-4 h-4" />
                   <span>Customer Portal Login</span>
@@ -402,7 +398,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                   setMobileMenuOpen(false);
                   onOpenQuoteModal && onOpenQuoteModal();
                 }}
-                className="w-full rounded-full bg-cyan-600 hover:bg-cyan-500 text-white font-medium py-3 flex items-center justify-center gap-2 transition-colors"
+                className="w-full rounded-full bg-cyan-600 hover:bg-cyan-700 text-white font-medium py-3 flex items-center justify-center gap-2 transition-colors"
               >
                 <span>Request a Quote</span>
                 <ArrowRight className="w-4 h-4" />
