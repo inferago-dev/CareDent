@@ -89,7 +89,7 @@ export const listCustomers = asyncHandler(async (req, res) => {
 });
 
 export const getCustomer = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.params.id).lean();
+  const user = await User.findOne({ _id: req.params.id, role: 'customer' }).lean();
   if (!user) throw ApiError.notFound('Customer not found');
 
   const [orders, quotations, tickets, invoices, messages] = await Promise.all([

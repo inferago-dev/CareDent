@@ -1,5 +1,9 @@
 import { Router } from 'express';
 import { getObject } from '../config/storage.js';
+import { optionalAuth } from '../middleware/auth.js';
+import Document from '../models/Document.js';
+import Product from '../models/Product.js';
+import ServiceTicket from '../models/ServiceTicket.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import ApiError from '../utils/ApiError.js';
 
@@ -31,20 +35,44 @@ const CONTENT_TYPE = {
   '.pdf': 'application/pdf',
 };
 
-router.get('/:bucket/:name', asyncHandler(async (req, res) => {
+router.get('/:bucket/:name', optionalAuth, asyncHandler(async (req, res) => {
   const { bucket, name } = req.params;
   const extension = name.slice(name.lastIndexOf('.')).toLowerCase();
   const contentType = CONTENT_TYPE[extension];
   if (!contentType) throw ApiError.notFound('File not found');
+
+  let isPrivate = false;
+  if (bucket === 'documents') {
+    const filePath = `/uploads/documents/${name}`;
+    const [isBrochure, doc] = await Promise.all([
+      Product.exists({ brochureUrl: filePath }),
+      Document.findOne({ fileUrl: filePath }).select('isPublic user').lean(),
+    ]);
+
+    const isPublicDoc = Boolean(isBrochure || doc?.isPublic);
+    if (!isPublicDoc) {
+      isPrivate = true;
+      if (!req.user) throw ApiError.unauthorized('Please sign in to access this document');
+      const isAdmin = req.user.role === 'admin';
+      const ownsDoc = doc?.user && String(doc.user) === String(req.user._id);
+      const ownsTicket = !isAdmin && !ownsDoc
+        ? await ServiceTicket.exists({ attachments: filePath, user: req.user._id })
+        : false;
+      if (!isAdmin && !ownsDoc && !ownsTicket) {
+        throw ApiError.forbidden('You do not have permission to access this document');
+      }
+    }
+  }
 
   const object = await getObject(`${bucket}/${name}`);
   if (!object) throw ApiError.notFound('File not found');
 
   res.setHeader('Content-Type', contentType);
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  // A stored name carries six random bytes and is never reused, so the bytes
-  // behind a URL cannot change.
-  res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+  res.setHeader(
+    'Cache-Control',
+    isPrivate ? 'private, no-store' : 'public, max-age=604800, immutable'
+  );
   // A PDF from a customer's own site assessment should download, not render
   // in a tab on our origin.
   if (contentType === 'application/pdf') {

@@ -7,7 +7,7 @@ import {
 import { COMPANY_DETAILS } from '../data/products';
 import { useAuth } from '../context/AuthContext';
 import useFetch from '../hooks/useFetch';
-import { portalApi, authApi, fileUrl } from '../lib/api';
+import { portalApi, authApi, downloadProtectedFile } from '../lib/api';
 import Seo from '../components/Seo';
 import { LoadingBlock, ErrorBlock, EmptyBlock, StatusPill } from '../components/ui';
 import { formatCurrency, formatDate, formatFileSize } from '../lib/format';
@@ -315,12 +315,11 @@ export default function Portal() {
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {documents.map((doc) => (
-                        <a
+                        <button
                           key={doc._id}
-                          href={fileUrl(doc.fileUrl)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex items-center gap-3 p-4 rounded-2xl border border-slate-200 hover:border-cyan-300 hover:shadow-md transition-all group"
+                          type="button"
+                          onClick={() => downloadProtectedFile(doc.fileUrl, doc.title || 'document').catch(() => {})}
+                          className="w-full text-left flex items-center gap-3 p-4 rounded-2xl border border-slate-200 hover:border-cyan-300 hover:shadow-md transition-all group cursor-pointer"
                         >
                           <div className="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0 group-hover:bg-cyan-600 group-hover:text-white transition-colors">
                             <Download className="w-4 h-4" />
@@ -331,7 +330,7 @@ export default function Portal() {
                               {doc.category}{doc.fileSize ? ` · ${formatFileSize(doc.fileSize)}` : ''} · {formatDate(doc.createdAt)}
                             </div>
                           </div>
-                        </a>
+                        </button>
                       ))}
                     </div>
                   )}

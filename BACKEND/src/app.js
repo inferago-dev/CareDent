@@ -70,6 +70,11 @@ app.use(
   uploadRoutes
 );
 
+app.use(['/api/admin', '/api/portal', '/api/auth'], (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
+
 app.use('/api', routes);
 
 app.get('/', (_req, res) =>

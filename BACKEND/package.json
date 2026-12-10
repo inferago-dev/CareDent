@@ -10,7 +10,8 @@
     "dev": "node --watch server.js",
     "seed": "node src/seed/seed.js",
     "seed:fresh": "node src/seed/seed.js --fresh",
-    "purge:amc": "node src/seed/purge-amc.js"
+    "purge:amc": "node src/seed/purge-amc.js",
+    "db:clean-keep-products": "node src/seed/clean-non-products.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1124.0",
@@ -26,7 +27,7 @@
     "mongoose": "^8.20.1",
     "morgan": "^1.10.1",
     "multer": "^2.0.2",
-    "nodemailer": "^9.0.6",
+    "nodemailer": "^10.6.6",
     "zod": "^4.1.12"
   }
 }

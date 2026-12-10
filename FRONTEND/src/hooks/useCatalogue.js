@@ -19,12 +19,9 @@ const FALLBACK = {
   live: false,
 };
 
-let cache = null;
-
-function load() {
-  if (cache) return cache;
-  cache = catalogApi
-    .list({ limit: 100 })
+function load(signal) {
+  return catalogApi
+    .list({ limit: 100 }, { signal })
     .then((res) => {
       const items = res?.data || [];
       if (!items.length) return FALLBACK;
@@ -34,21 +31,27 @@ function load() {
         live: true,
       };
     })
-    .catch(() => {
-      cache = null;
+    .catch((err) => {
+      if (err?.name === 'AbortError') return null;
       return FALLBACK;
     });
-  return cache;
 }
 
 export default function useCatalogue() {
-  // Start from the bundled data so nothing flashes empty on first paint.
+  // Start from the bundled data so nothing flashes empty on first paint,
+  // then always pull fresh catalogue data from the API.
   const [data, setData] = useState(FALLBACK);
 
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
-    load().then((result) => { if (active) setData(result); });
-    return () => { active = false; };
+    load(controller.signal).then((result) => {
+      if (active && result) setData(result);
+    });
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, []);
 
   return data;

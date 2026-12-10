@@ -31,6 +31,7 @@ async function request(path, { method = 'GET', body, headers = {}, signal, raw =
     response = await fetch(`${BASE_URL}${path}`, {
       method,
       credentials: 'include',
+      cache: 'no-store',
       signal,
       headers: {
         ...(isFormData ? {} : body ? { 'Content-Type': 'application/json' } : {}),
@@ -219,3 +220,26 @@ export const assetUrl = (path) => {
   if (!path) return '';
   return path.startsWith('/uploads/') || path.startsWith('uploads/') ? fileUrl(path) : path;
 };
+
+/** Downloads a protected `/uploads/documents/...` file using the Bearer token. */
+export async function downloadProtectedFile(path, filename = 'document') {
+  const url = fileUrl(path);
+  const token = getToken();
+  const res = await fetch(url, {
+    credentials: 'include',
+    cache: 'no-store',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    throw new ApiError('Could not download file', { status: res.status });
+  }
+  const blob = await res.blob();
+  const blobUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+}

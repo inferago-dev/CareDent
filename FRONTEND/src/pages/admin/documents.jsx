@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Download, Trash2, Upload } from 'lucide-react';
 import useFetch from '../../hooks/useFetch';
-import { adminApi, fileUrl } from '../../lib/api';
+import { adminApi, downloadProtectedFile } from '../../lib/api';
 import { Spinner } from '../../components/ui';
 import { formatDate, formatFileSize } from '../../lib/format';
 import { Btn, DataTable, Td } from '../../components/admin/AdminBits';
@@ -75,13 +75,14 @@ function Documents({ notify }) {
             <Td>{formatDate(doc.createdAt)}</Td>
             <Td>
               <div className="flex items-center gap-1.5 justify-end">
-                <a
-                  href={fileUrl(doc.fileUrl)}
-                  target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl text-xs font-semibold px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-cyan-300 hover:text-cyan-700 transition-colors"
+                <button
+                  type="button"
+                  onClick={() => downloadProtectedFile(doc.fileUrl, doc.title || 'document').catch((err) => notify(err.message, 'error'))}
+                  aria-label={`Download ${doc.title}`}
+                  className="inline-flex items-center gap-1.5 rounded-xl text-xs font-semibold px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-cyan-300 hover:text-cyan-700 transition-colors cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                </a>
+                </button>
                 <Btn variant="danger" onClick={() => remove(doc)}><Trash2 className="w-3.5 h-3.5" /></Btn>
               </div>
             </Td>

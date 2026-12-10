@@ -1,11 +1,11 @@
 import useFetch from '../../hooks/useFetch';
-import { AlertTriangle, Boxes, CreditCard, FileText, Mail, Package, ShoppingCart, TrendingUp, Users, Wrench } from 'lucide-react';
+import { AlertTriangle, Boxes, CreditCard, FileText, Mail, Package, RefreshCw, ShoppingCart, TrendingUp, Users, Wrench } from 'lucide-react';
 import { adminApi } from '../../lib/api';
 import { ErrorBlock, LoadingBlock, StatusPill } from '../../components/ui';
 import { formatCurrency } from '../../lib/format';
 import { Btn, DataTable, Panel, Td } from '../../components/admin/AdminBits';
 
-function Dashboard({ onJump }) {
+function Dashboard({ onJump, onRefreshStats }) {
   const { data, loading, error, reload } = useFetch((signal) => adminApi.dashboard({ signal }), []);
 
   if (loading) return <LoadingBlock label="Loading dashboard…" />;
@@ -28,6 +28,18 @@ function Dashboard({ onJump }) {
 
   return (
     <div className="space-y-8">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-slate-500">Live database metrics (no cached data)</p>
+        <Btn
+          variant="ghost"
+          onClick={() => {
+            reload();
+            onRefreshStats?.();
+          }}
+        >
+          <RefreshCw className="w-3.5 h-3.5" /> Refresh data
+        </Btn>
+      </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((c) => {
           const Icon = c.icon;

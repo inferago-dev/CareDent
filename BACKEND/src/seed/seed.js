@@ -24,7 +24,7 @@ import { nextReference } from '../utils/reference.js';
 
 const args = process.argv.slice(2);
 const FRESH = args.includes('--fresh');
-const DEMO = args.includes('--demo') || FRESH;
+const DEMO = args.includes('--demo');
 
 const log = (...a) => console.log('[seed]', ...a);
 
