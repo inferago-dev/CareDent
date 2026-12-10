@@ -16,11 +16,14 @@ export function AuthProvider({ children }) {
     authApi
       .me({ signal: controller.signal })
       .then((res) => setUser(res.user))
-      .catch(() => {
+      .catch((err) => {
+        if (err?.name === 'AbortError') return;
         clearToken();
         setUser(null);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
     return () => controller.abort();
   }, []);
 

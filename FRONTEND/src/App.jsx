@@ -25,6 +25,8 @@ import ChennaiService from './pages/ChennaiService';
 import TrackOrder from './pages/TrackOrder';
 import Contact from './pages/Contact';
 import Login from './pages/Login';
+import ResetPassword from './pages/ResetPassword';
+import GoogleCallback from './pages/GoogleCallback';
 import NotFound from './pages/NotFound';
 
 /**
@@ -33,8 +35,24 @@ import NotFound from './pages/NotFound';
  * ever open either. Loading them on demand keeps them out of the bundle every
  * marketing visitor pays for.
  */
-const Portal = lazy(() => import('./pages/Portal'));
-const Admin = lazy(() => import('./pages/Admin'));
+/** Reload once if a lazy route chunk fails to load after a new deployment. */
+function lazyWithRetry(importer) {
+  return lazy(() =>
+    importer().catch((err) => {
+      const key = 'caredent_chunk_reload';
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      sessionStorage.removeItem(key);
+      throw err;
+    })
+  );
+}
+
+const Portal = lazyWithRetry(() => import('./pages/Portal'));
+const Admin = lazyWithRetry(() => import('./pages/Admin'));
 
 /** Shown for the moment a lazily-loaded screen is still arriving. Matches the
  *  splash ProtectedRoute already uses while it checks the session, so the two
@@ -49,7 +67,7 @@ function RouteFallback() {
 }
 
 /** Routes that render their own full-screen chrome (no navbar/footer/hero). */
-const BARE_ROUTES = ['/admin', '/login', '/portal'];
+const BARE_ROUTES = ['/admin', '/login', '/portal', '/reset-password', '/auth/google'];
 
 function MainLayout() {
   const location = useLocation();
@@ -89,6 +107,8 @@ function MainLayout() {
           <Route path="/contact" element={<Contact />} />
 
           <Route path="/login" element={<Login />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/auth/google" element={<GoogleCallback />} />
           <Route
             path="/portal/*"
             element={

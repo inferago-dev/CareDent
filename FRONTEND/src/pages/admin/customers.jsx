@@ -13,6 +13,7 @@ function Customers({ notify }) {
   const [formError, setFormError] = useState(null);
 
   const toggle = async (c) => {
+    if (c.isActive && !window.confirm(`Disable portal access for ${c.clinicName || c.name}?`)) return;
     try {
       await adminApi.setCustomerActive(c._id, !c.isActive);
       notify(c.isActive ? 'Account disabled' : 'Account enabled');

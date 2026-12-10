@@ -3,7 +3,7 @@ import { Download, Trash2, Upload } from 'lucide-react';
 import useFetch from '../../hooks/useFetch';
 import { adminApi, fileUrl } from '../../lib/api';
 import { Spinner } from '../../components/ui';
-import { formatDate } from '../../lib/format';
+import { formatDate, formatFileSize } from '../../lib/format';
 import { Btn, DataTable, Td } from '../../components/admin/AdminBits';
 import { ListShell } from './shared';
 
@@ -62,7 +62,7 @@ function Documents({ notify }) {
           <tr key={doc._id}>
             <Td className="text-slate-900 font-semibold">{doc.title}</Td>
             <Td>{doc.category}</Td>
-            <Td>{doc.fileSize ? `${(doc.fileSize / 1048576).toFixed(1)} MB` : '—'}</Td>
+            <Td>{doc.fileSize ? formatFileSize(doc.fileSize) : '—'}</Td>
             <Td>
               <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                 doc.isPublic

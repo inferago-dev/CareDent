@@ -8,7 +8,7 @@ export function Panel({ title, subtitle, action, children, className = '' }) {
   return (
     <section className={`bg-white border border-slate-200 rounded-2xl shadow-sm ${className}`}>
       {(title || action) && (
-        <header className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-slate-200">
+        <header className="flex flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-4 border-b border-slate-200">
           <div>
             <h3 className="text-base font-semibold tracking-tight text-blue-950">{title}</h3>
             {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
@@ -16,7 +16,7 @@ export function Panel({ title, subtitle, action, children, className = '' }) {
           {action}
         </header>
       )}
-      <div className="p-6">{children}</div>
+      <div className="p-4 sm:p-6">{children}</div>
     </section>
   );
 }
@@ -27,7 +27,7 @@ export function DataTable({ head, children, empty }) {
     return <div className="py-12 text-center text-sm text-slate-500">{empty || 'Nothing here yet.'}</div>;
   }
   return (
-    <div className="overflow-x-auto -mx-6 px-6">
+    <div className="overflow-x-auto -mx-4 px-4 sm:-mx-6 sm:px-6">
       <table className="w-full text-left border-collapse text-xs min-w-[640px]">
         <thead>
           <tr className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-y border-slate-200">
@@ -88,20 +88,20 @@ export function Modal({ open, onClose, title, children, footer, wide = false }) 
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-blue-950/50 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-blue-950/50 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       role="dialog"
       aria-modal="true"
     >
-      <div className={`bg-white border border-slate-200 rounded-3xl shadow-2xl w-full my-8 overflow-hidden ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
-        <header className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white">
+      <div className={`bg-white border border-slate-200 rounded-3xl shadow-2xl w-full my-4 sm:my-8 overflow-hidden ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
+        <header className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-slate-200 bg-white">
           <h3 className="text-base font-semibold tracking-tight text-blue-950">{title}</h3>
           <button onClick={onClose} aria-label="Close" className="w-8 h-8 rounded-full border border-slate-200 text-slate-500 hover:text-blue-950 hover:bg-slate-50 flex items-center justify-center transition-colors cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </header>
-        <div className="p-6 space-y-4 max-h-[min(70vh,calc(100dvh-12rem))] overflow-y-auto text-slate-700">{children}</div>
-        {footer && <footer className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-slate-200 bg-slate-50">{footer}</footer>}
+        <div className="p-4 sm:p-6 space-y-4 max-h-[min(72vh,calc(100dvh-11rem))] overflow-y-auto text-slate-700">{children}</div>
+        {footer && <footer className="flex flex-wrap items-center justify-end gap-2.5 px-4 sm:px-6 py-4 border-t border-slate-200 bg-slate-50">{footer}</footer>}
       </div>
     </div>
   );
@@ -116,7 +116,7 @@ export function Toast({ message, tone = 'ok', onDismiss }) {
 
   if (!message) return null;
   return (
-    <div className={`fixed bottom-6 right-6 z-[60] px-4 py-3 rounded-2xl text-sm font-medium shadow-xl border ${
+    <div className={`fixed bottom-4 right-4 left-4 sm:left-auto sm:bottom-6 sm:right-6 max-w-sm z-[60] px-4 py-3 rounded-2xl text-sm font-medium shadow-xl border ${
       tone === 'error'
         ? 'bg-red-50 border-red-200 text-red-700'
         : 'bg-white border-cyan-200 text-blue-950'

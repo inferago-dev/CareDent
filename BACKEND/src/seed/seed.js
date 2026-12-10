@@ -105,6 +105,7 @@ async function run() {
       deliveryAddress: customer.address,
       items: [{ product: chair?._id, name: chair?.name || 'Gamma Overhanging', quantity: 1, unitPrice: 245000 }],
       status: 'Delivered',
+      stockDeducted: true,
       deliveredAt: new Date(),
       assignedEngineer: 'Sivakumar',
       timeline: [
@@ -125,6 +126,7 @@ async function run() {
       email: customer.email,
       items: [{ product: xray?._id, name: xray?.name || 'Portable X-Ray Unit', quantity: 2, unitPrice: 57500 }],
       status: 'Processing',
+      stockDeducted: true,
       expectedDelivery: new Date(Date.now() + 7 * 864e5),
     });
 

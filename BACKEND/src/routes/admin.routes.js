@@ -16,71 +16,72 @@ import {
   productSchema, productUpdateSchema, quotationUpdateSchema, orderSchema,
   orderUpdateSchema, ticketUpdateSchema, invoiceSchema, invoicePaymentSchema,
   stockAdjustSchema, replySchema, updateMeSchema, invoiceUpdateSchema,
-  messageUpdateSchema, customerActiveSchema, serviceUpsertSchema,
+  messageUpdateSchema, customerActiveSchema, serviceUpsertSchema, idParamSchema,
 } from '../validators/schemas.js';
 
 const router = Router();
 router.use(adminOnly);
+const withId = validate({ params: idParamSchema });
 
 /* dashboard */
 router.get('/dashboard', admin.dashboard);
 
 /* customers */
 router.get('/customers', admin.listCustomers);
-router.get('/customers/:id', admin.getCustomer);
-router.patch('/customers/:id', validate({ body: updateMeSchema }), admin.adminUpdateCustomer);
-router.patch('/customers/:id/active', validate({ body: customerActiveSchema }), admin.setCustomerActive);
+router.get('/customers/:id', withId, admin.getCustomer);
+router.patch('/customers/:id', validate({ params: idParamSchema, body: updateMeSchema }), admin.adminUpdateCustomer);
+router.patch('/customers/:id/active', validate({ params: idParamSchema, body: customerActiveSchema }), admin.setCustomerActive);
 
 /* products */
 router.get('/products', product.adminListProducts);
 router.post('/products', validate({ body: productSchema }), product.createProduct);
-router.patch('/products/:id', validate({ body: productUpdateSchema }), product.updateProduct);
-router.delete('/products/:id', product.deleteProduct);
-router.post('/products/:id/images', upload.array('images', 8), product.uploadProductImages);
+router.patch('/products/:id', validate({ params: idParamSchema, body: productUpdateSchema }), product.updateProduct);
+router.delete('/products/:id', withId, product.deleteProduct);
+router.post('/products/:id/images', withId, upload.array('images', 8), product.uploadProductImages);
 
 /* inventory & stock */
 router.get('/inventory', inventory.listInventory);
-router.patch('/inventory/:id', validate({ body: stockAdjustSchema }), inventory.adjustStock);
+router.patch('/inventory/:id', validate({ params: idParamSchema, body: stockAdjustSchema }), inventory.adjustStock);
 
 /* quotations */
 router.get('/quotations', quotation.adminListQuotations);
-router.get('/quotations/:id', quotation.adminGetQuotation);
-router.patch('/quotations/:id', validate({ body: quotationUpdateSchema }), quotation.adminUpdateQuotation);
-router.post('/quotations/:id/reply', validate({ body: replySchema }), quotation.adminReplyQuotation);
-router.delete('/quotations/:id', quotation.adminDeleteQuotation);
+router.get('/quotations/:id', withId, quotation.adminGetQuotation);
+router.patch('/quotations/:id', validate({ params: idParamSchema, body: quotationUpdateSchema }), quotation.adminUpdateQuotation);
+router.post('/quotations/:id/reply', validate({ params: idParamSchema, body: replySchema }), quotation.adminReplyQuotation);
+router.delete('/quotations/:id', withId, quotation.adminDeleteQuotation);
 
 /* orders */
 router.get('/orders', order.adminListOrders);
-router.get('/orders/:id', order.adminGetOrder);
+router.get('/orders/:id', withId, order.adminGetOrder);
 router.post('/orders', validate({ body: orderSchema }), order.adminCreateOrder);
-router.patch('/orders/:id', validate({ body: orderUpdateSchema }), order.adminUpdateOrder);
-router.delete('/orders/:id', order.adminDeleteOrder);
+router.patch('/orders/:id', validate({ params: idParamSchema, body: orderUpdateSchema }), order.adminUpdateOrder);
+router.delete('/orders/:id', withId, order.adminDeleteOrder);
 
 /* service requests */
 router.get('/service-requests', ticket.adminListTickets);
-router.patch('/service-requests/:id', validate({ body: ticketUpdateSchema }), ticket.adminUpdateTicket);
-router.delete('/service-requests/:id', ticket.adminDeleteTicket);
+router.patch('/service-requests/:id', validate({ params: idParamSchema, body: ticketUpdateSchema }), ticket.adminUpdateTicket);
+router.delete('/service-requests/:id', withId, ticket.adminDeleteTicket);
 
 /* invoices */
 router.get('/invoices', invoice.adminListInvoices);
 router.post('/invoices', validate({ body: invoiceSchema }), invoice.adminCreateInvoice);
-router.patch('/invoices/:id', validate({ body: invoiceUpdateSchema }), invoice.adminUpdateInvoice);
-router.post('/invoices/:id/payment', validate({ body: invoicePaymentSchema }), invoice.adminRecordPayment);
-router.delete('/invoices/:id', invoice.adminDeleteInvoice);
+router.patch('/invoices/:id', validate({ params: idParamSchema, body: invoiceUpdateSchema }), invoice.adminUpdateInvoice);
+router.post('/invoices/:id/payment', validate({ params: idParamSchema, body: invoicePaymentSchema }), invoice.adminRecordPayment);
+router.delete('/invoices/:id', withId, invoice.adminDeleteInvoice);
 
 /* contact messages */
 router.get('/messages', contact.adminListMessages);
-router.patch('/messages/:id', validate({ body: messageUpdateSchema }), contact.adminUpdateMessage);
-router.post('/messages/:id/reply', validate({ body: replySchema }), contact.adminReplyMessage);
-router.delete('/messages/:id', contact.adminDeleteMessage);
+router.patch('/messages/:id', validate({ params: idParamSchema, body: messageUpdateSchema }), contact.adminUpdateMessage);
+router.post('/messages/:id/reply', validate({ params: idParamSchema, body: replySchema }), contact.adminReplyMessage);
+router.delete('/messages/:id', withId, contact.adminDeleteMessage);
 
 /* documents */
 router.get('/documents', document.adminListDocuments);
 router.post('/documents', upload.single('file'), document.adminUploadDocument);
-router.delete('/documents/:id', document.adminDeleteDocument);
+router.delete('/documents/:id', withId, document.adminDeleteDocument);
 
 /* services / content */
 router.put('/services', validate({ body: serviceUpsertSchema }), service.adminUpsertService);
-router.delete('/services/:id', service.adminDeleteService);
+router.delete('/services/:id', withId, service.adminDeleteService);
 
 export default router;

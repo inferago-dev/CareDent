@@ -9,7 +9,7 @@ import { DENTAL_CHAIRS, OTHER_EQUIPMENT, COMPANY_DETAILS } from '../data/product
 import { requirementsFor } from '../data/preInstallation';
 import downloadPreInstallationPdf from '../lib/preInstallationPdf';
 import useFetch from '../hooks/useFetch';
-import { catalogApi } from '../lib/api';
+import { catalogApi, assetUrl } from '../lib/api';
 import { LoadingBlock } from '../components/ui';
 import NotFound from './NotFound';
 import Seo from '../components/Seo';
@@ -52,7 +52,10 @@ export default function ProductDetails({ onOpenQuoteModal }) {
       .map((p) => ({ ...p, slug: p.slug || p.id, heroImage: p.heroImage || p.image }));
   }, [data, error, product, slug]);
 
-  const gallery = product?.images?.length ? product.images : product?.heroImage ? [product.heroImage] : [];
+  const gallery = useMemo(() => {
+    const raw = product?.images?.length ? product.images : product?.heroImage ? [product.heroImage] : [];
+    return raw.map(assetUrl);
+  }, [product]);
 
   /**
    * Which gallery image is showing.
@@ -354,7 +357,7 @@ export default function ProductDetails({ onOpenQuoteModal }) {
 
               <a
                 href={hasBrochure
-                  ? product.brochureUrl
+                  ? assetUrl(product.brochureUrl)
                   : `mailto:${COMPANY_DETAILS.email}?subject=${encodeURIComponent(`Datasheet request: ${product.name}`)}`}
                 {...(hasBrochure ? { target: '_blank', rel: 'noreferrer' } : {})}
                 className="group inline-flex items-center justify-between gap-3 rounded-full bg-white hover:bg-cyan-50 text-blue-950 font-medium text-sm py-1.5 pl-6 pr-1.5 shrink-0 transition-all active:scale-[0.98]"
@@ -393,7 +396,7 @@ export default function ProductDetails({ onOpenQuoteModal }) {
                   >
                     <div className="h-48 bg-slate-50 overflow-hidden">
                       <img
-                        src={rc.heroImage}
+                        src={assetUrl(rc.heroImage)}
                         alt={rc.name}
                         loading="lazy"
                         className="w-full h-full object-contain p-5 mix-blend-multiply group-hover:scale-[1.06] transition-transform duration-700 ease-out"

@@ -52,11 +52,6 @@ export const adminReplyMessage = asyncHandler(async (req, res) => {
   const message = await ContactMessage.findById(req.params.id);
   if (!message) throw ApiError.notFound('Message not found');
 
-  message.adminReply = { message: req.body.message, sentAt: new Date() };
-  message.status = 'Replied';
-  message.repliedAt = new Date();
-  await message.save();
-
   const mail = await sendMail({
     to: message.email,
     subject: `Re: ${message.subject || 'Your enquiry'} - Care Dent`,
@@ -67,6 +62,11 @@ export const adminReplyMessage = asyncHandler(async (req, res) => {
       footerNote: 'A Care Dent representative will also call you at a convenient time to go over this in more detail.',
     }),
   });
+
+  message.adminReply = { message: req.body.message, sentAt: new Date() };
+  message.status = 'Replied';
+  message.repliedAt = new Date();
+  await message.save();
 
   res.json({ success: true, data: message, mail });
 });

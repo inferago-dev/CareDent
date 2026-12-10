@@ -66,7 +66,13 @@ export default function SiteAssessmentForm({ initialEquipment = '' }) {
       }
       accepted.push(file);
     }
-    setFiles((current) => [...current, ...accepted].slice(0, MAX_FILES));
+    setFiles((current) => {
+      const combined = [...current, ...accepted];
+      if (combined.length > MAX_FILES) {
+        setError(`You can attach at most ${MAX_FILES} files.`);
+      }
+      return combined.slice(0, MAX_FILES);
+    });
   };
 
   const removeFile = (index) => setFiles((current) => current.filter((_, i) => i !== index));
@@ -113,7 +119,18 @@ export default function SiteAssessmentForm({ initialEquipment = '' }) {
         <div>
           <button
             type="button"
-            onClick={() => { setReference(null); setForm({ ...EMPTY, equipment: initialEquipment }); }}
+            onClick={() => {
+              setReference(null);
+              setForm({
+                ...EMPTY,
+                equipment: initialEquipment,
+                contactName: user?.name || '',
+                email: user?.email || '',
+                phone: user?.phone || '',
+                clinicName: user?.clinicName || '',
+                location: user?.city || user?.address || '',
+              });
+            }}
             className="text-sm font-medium text-cyan-700 hover:text-cyan-800 transition-colors"
           >
             Request another assessment
@@ -177,11 +194,20 @@ export default function SiteAssessmentForm({ initialEquipment = '' }) {
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-700 uppercase">Floor Plan or Room Photos</label>
           <div
+            role="button"
+            tabIndex={0}
+            aria-label="Upload floor plan or room photos"
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
             onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files); }}
             onClick={() => !submitting && fileInputRef.current?.click()}
-            className={`cursor-pointer rounded-xl border-2 border-dashed px-4 py-7 text-center transition-colors ${
+            onKeyDown={(e) => {
+              if ((e.key === 'Enter' || e.key === ' ') && !submitting) {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+            className={`cursor-pointer rounded-xl border-2 border-dashed px-4 py-7 text-center transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
               dragging ? 'border-cyan-500 bg-cyan-50' : 'border-slate-200 bg-slate-50 hover:border-cyan-300'
             }`}
           >

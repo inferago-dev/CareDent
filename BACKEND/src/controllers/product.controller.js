@@ -45,8 +45,11 @@ export const listProducts = asyncHandler(async (req, res) => {
 
   if (category && category !== 'all') {
     const alias = CATEGORY_ALIASES[String(category).toLowerCase()];
-    if (alias?.kind) filter.kind = alias.kind;
-    else filter.category = exactRegex(alias?.category ?? category);
+    if (alias?.kind) {
+      if (!filter.kind) filter.kind = alias.kind;
+    } else {
+      filter.category = exactRegex(alias?.category ?? category);
+    }
   }
 
   if (q) {

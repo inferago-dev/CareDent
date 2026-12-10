@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { adminApi } from '../../lib/api';
 import { Spinner, StatusPill } from '../../components/ui';
@@ -14,6 +14,18 @@ function Orders({ notify }) {
   const [creating, setCreating] = useState(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState(null);
+  const [customers, setCustomers] = useState([]);
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    if (!creating) return;
+    if (customers.length === 0) {
+      adminApi.customers({ limit: 100 }).then((r) => setCustomers(r.data || [])).catch(() => {});
+    }
+    if (products.length === 0) {
+      adminApi.products({ limit: 100 }).then((r) => setProducts(r.data || [])).catch(() => {});
+    }
+  }, [creating, customers.length, products.length]);
 
   const applyUpdate = async () => {
     setSaving(true);
@@ -22,9 +34,9 @@ function Orders({ notify }) {
       await adminApi.updateOrder(editing._id, {
         status: editing.status,
         note: editing.note || undefined,
-        assignedEngineer: editing.assignedEngineer || undefined,
-        ...(editing.expectedDelivery ? { expectedDelivery: editing.expectedDelivery } : {}),
-        ...(editing.installationDate ? { installationDate: editing.installationDate } : {}),
+        assignedEngineer: editing.assignedEngineer || '',
+        expectedDelivery: editing.expectedDelivery || null,
+        installationDate: editing.installationDate || null,
       });
       notify(`Order ${editing.reference} updated`);
       setEditing(null);
@@ -41,12 +53,18 @@ function Orders({ notify }) {
     setFormError(null);
     try {
       await adminApi.createOrder({
+        ...(creating.user ? { user: creating.user } : {}),
         customerName: creating.customerName,
         clinicName: creating.clinicName || undefined,
         phone: creating.phone,
         email: creating.email || undefined,
         deliveryAddress: creating.deliveryAddress || undefined,
-        items: [{ name: creating.itemName, quantity: Number(creating.quantity) || 1, unitPrice: Number(creating.unitPrice) || 0 }],
+        items: [{
+          ...(creating.product ? { product: creating.product } : {}),
+          name: creating.itemName,
+          quantity: Number(creating.quantity) || 1,
+          unitPrice: Number(creating.unitPrice) || 0,
+        }],
       });
       notify('Order created');
       setCreating(null);
@@ -75,7 +93,7 @@ function Orders({ notify }) {
         title="Orders" subtitle="Fulfilment and installation pipeline"
         search={search} setSearch={setSearch}
         loading={loading} error={error} reload={reload}
-        action={<Btn onClick={() => { setCreating({ customerName: '', clinicName: '', phone: '', email: '', deliveryAddress: '', itemName: '', quantity: 1, unitPrice: 0 }); setFormError(null); }}><Plus className="w-3.5 h-3.5" /> New order</Btn>}
+        action={<Btn onClick={() => { setCreating({ user: '', product: '', customerName: '', clinicName: '', phone: '', email: '', deliveryAddress: '', itemName: '', quantity: 1, unitPrice: 0 }); setFormError(null); }}><Plus className="w-3.5 h-3.5" /> New order</Btn>}
       >
         <DataTable head={['Ref', 'Customer', 'Items', 'Amount', 'Placed', 'Status', '']} empty="No orders yet.">
           {items.map((o) => (
@@ -119,7 +137,7 @@ function Orders({ notify }) {
             <Field label="Assigned engineer">
               <input className={inputClass} value={editing.assignedEngineer || ''} onChange={(e) => setEditing({ ...editing, assignedEngineer: e.target.value })} />
             </Field>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Expected delivery">
                 <input type="date" className={inputClass} value={dateInput(editing.expectedDelivery)} onChange={(e) => setEditing({ ...editing, expectedDelivery: e.target.value })} />
               </Field>
@@ -146,14 +164,58 @@ function Orders({ notify }) {
         {creating && (
           <>
             {formError && <ErrorLine message={formError} />}
-            <div className="grid grid-cols-2 gap-4">
+            {customers.length > 0 && (
+              <Field label="Link portal customer (optional)">
+                <select
+                  className={inputClass}
+                  value={creating.user || ''}
+                  onChange={(e) => {
+                    const c = customers.find((x) => x._id === e.target.value);
+                    setCreating((prev) => ({
+                      ...prev,
+                      user: e.target.value,
+                      ...(c ? {
+                        customerName: c.name || prev.customerName,
+                        clinicName: c.clinicName || prev.clinicName,
+                        phone: c.phone || prev.phone,
+                        email: c.email || prev.email,
+                        deliveryAddress: c.address || prev.deliveryAddress,
+                      } : {}),
+                    }));
+                  }}
+                >
+                  <option value="">Walk-in / unlinked</option>
+                  {customers.map((c) => <option key={c._id} value={c._id}>{c.clinicName || c.name} ({c.email})</option>)}
+                </select>
+              </Field>
+            )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Customer name"><input className={inputClass} value={creating.customerName} onChange={(e) => setCreating({ ...creating, customerName: e.target.value })} /></Field>
               <Field label="Clinic"><input className={inputClass} value={creating.clinicName} onChange={(e) => setCreating({ ...creating, clinicName: e.target.value })} /></Field>
               <Field label="Phone"><input className={inputClass} value={creating.phone} onChange={(e) => setCreating({ ...creating, phone: e.target.value })} /></Field>
               <Field label="Email"><input className={inputClass} value={creating.email} onChange={(e) => setCreating({ ...creating, email: e.target.value })} /></Field>
             </div>
             <Field label="Delivery address"><input className={inputClass} value={creating.deliveryAddress} onChange={(e) => setCreating({ ...creating, deliveryAddress: e.target.value })} /></Field>
-            <div className="grid grid-cols-3 gap-4">
+            {products.length > 0 && (
+              <Field label="Catalogue product (optional, enables stock deduction)">
+                <select
+                  className={inputClass}
+                  value={creating.product || ''}
+                  onChange={(e) => {
+                    const p = products.find((x) => x._id === e.target.value);
+                    setCreating((prev) => ({
+                      ...prev,
+                      product: e.target.value,
+                      ...(p ? { itemName: p.name, unitPrice: p.price || 0 } : {}),
+                    }));
+                  }}
+                >
+                  <option value="">Custom / unlisted item</option>
+                  {products.map((p) => <option key={p._id} value={p._id}>{p.name} (Stock: {p.stock})</option>)}
+                </select>
+              </Field>
+            )}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Field label="Item"><input className={inputClass} value={creating.itemName} onChange={(e) => setCreating({ ...creating, itemName: e.target.value })} /></Field>
               <Field label="Qty"><input type="number" min="1" className={inputClass} value={creating.quantity} onChange={(e) => setCreating({ ...creating, quantity: e.target.value })} /></Field>
               <Field label="Unit price (₹)"><input type="number" min="0" className={inputClass} value={creating.unitPrice} onChange={(e) => setCreating({ ...creating, unitPrice: e.target.value })} /></Field>

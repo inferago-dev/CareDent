@@ -27,7 +27,7 @@ export function errorHandler(err, _req, res, _next) {
 
   res.status(error.statusCode).json({
     success: false,
-    message: error.message,
+    message: isProd && error.statusCode >= 500 ? 'Something went wrong' : error.message,
     ...(error.details ? { errors: error.details } : {}),
     ...(isProd ? {} : { stack: err.stack }),
   });

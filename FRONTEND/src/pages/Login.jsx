@@ -83,9 +83,19 @@ export default function Login() {
     if (oauthError) setError(OAUTH_ERRORS[oauthError] || OAUTH_ERRORS['google-failed']);
   }, [oauthError]);
 
+  const landing = (account) => {
+    const isAccountAdmin = account?.role === 'admin';
+    if (redirectTo) {
+      if (redirectTo.startsWith('/admin') && !isAccountAdmin) return '/portal';
+      if (redirectTo.startsWith('/portal') && isAccountAdmin) return '/admin';
+      return redirectTo;
+    }
+    return isAccountAdmin ? '/admin' : '/portal';
+  };
+
   // Already signed in - skip the form entirely.
   if (!loading && user) {
-    return <Navigate to={redirectTo || (isAdmin ? '/admin' : '/portal')} replace />;
+    return <Navigate to={landing(user)} replace />;
   }
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -98,8 +108,6 @@ export default function Login() {
     setCodeSent(false);
     setForm((f) => ({ ...f, code: '' }));
   };
-
-  const landing = (account) => redirectTo || (account.role === 'admin' ? '/admin' : '/portal');
 
   const handleSubmit = async (e) => {
     e.preventDefault();

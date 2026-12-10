@@ -115,7 +115,7 @@ export const createSiteAssessment = asyncHandler(async (req, res) => {
 
 export const trackTicket = asyncHandler(async (req, res) => {
   const ticket = await ServiceTicket.findOne({ reference: req.params.reference.toUpperCase() })
-    .select('reference equipment status priority updates scheduledFor assignedEngineer createdAt')
+    .select('reference equipment status priority updates.status updates.note updates.at scheduledFor assignedEngineer createdAt')
     .lean();
   if (!ticket) throw ApiError.notFound('No service request found with that reference');
   res.json({ success: true, data: ticket });

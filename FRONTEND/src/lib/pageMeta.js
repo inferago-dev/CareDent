@@ -95,6 +95,8 @@ export const PAGE_META = {
  */
 export const NOINDEX_ROUTES = {
   '/login': { title: 'Sign In' },
+  '/reset-password': { title: 'Reset Password' },
+  '/auth/google': { title: 'Signing In' },
   '/portal': { title: 'Customer Portal' },
   '/admin': { title: 'Admin' },
 };

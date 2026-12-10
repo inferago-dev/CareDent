@@ -34,7 +34,10 @@ function load() {
         live: true,
       };
     })
-    .catch(() => FALLBACK);
+    .catch(() => {
+      cache = null;
+      return FALLBACK;
+    });
   return cache;
 }
 

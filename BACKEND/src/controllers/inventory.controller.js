@@ -43,23 +43,43 @@ export const listInventory = asyncHandler(async (req, res) => {
 export const adjustStock = asyncHandler(async (req, res) => {
   const { delta, stock, lowStockThreshold, reorderQuantity, note } = req.body;
 
-  const product = await Product.findById(req.params.id);
-  if (!product) throw ApiError.notFound('Product not found');
+  const metaPatch = {
+    stockUpdatedAt: new Date(),
+    ...(lowStockThreshold !== undefined ? { lowStockThreshold: Number(lowStockThreshold) } : {}),
+    ...(reorderQuantity !== undefined ? { reorderQuantity: Number(reorderQuantity) } : {}),
+    ...(note ? { stockNote: note } : {}),
+  };
 
   if (delta !== undefined) {
-    const next = product.stock + Number(delta);
-    if (next < 0) throw ApiError.badRequest(`Only ${product.stock} in stock — cannot remove ${Math.abs(delta)}.`);
-    product.stock = next;
-  } else if (stock !== undefined) {
-    product.stock = Number(stock);
+    const numDelta = Number(delta);
+    const filter = {
+      _id: req.params.id,
+      ...(numDelta < 0 ? { stock: { $gte: Math.abs(numDelta) } } : {}),
+    };
+    const updated = await Product.findOneAndUpdate(
+      filter,
+      { $inc: { stock: numDelta }, $set: metaPatch },
+      { new: true, runValidators: true }
+    );
+    if (!updated) {
+      const existing = await Product.findById(req.params.id).select('stock').lean();
+      if (!existing) throw ApiError.notFound('Product not found');
+      throw ApiError.badRequest(`Only ${existing.stock} in stock — cannot remove ${Math.abs(numDelta)}.`);
+    }
+    return res.json({ success: true, data: updated });
   }
 
-  if (lowStockThreshold !== undefined) product.lowStockThreshold = Number(lowStockThreshold);
-  if (reorderQuantity !== undefined) product.reorderQuantity = Number(reorderQuantity);
-
-  product.stockUpdatedAt = new Date();
-  if (note) product.stockNote = note;
-  await product.save();
+  const product = await Product.findByIdAndUpdate(
+    req.params.id,
+    {
+      $set: {
+        ...metaPatch,
+        ...(stock !== undefined ? { stock: Number(stock) } : {}),
+      },
+    },
+    { new: true, runValidators: true }
+  );
+  if (!product) throw ApiError.notFound('Product not found');
 
   res.json({ success: true, data: product });
 });
@@ -71,16 +91,51 @@ export const adjustStock = asyncHandler(async (req, res) => {
  */
 export async function applyStockForOrder(order) {
   const shouldHold = STOCK_COMMITTED_STATUSES.includes(order.status);
-  const isCancelled = order.status === 'Cancelled';
 
   if (shouldHold && !order.stockDeducted) {
-    for (const item of order.items) {
-      if (!item.product) continue;
-      await Product.updateOne({ _id: item.product }, { $inc: { stock: -item.quantity } });
+    const claimed = await Order.findOneAndUpdate(
+      { _id: order._id, stockDeducted: false },
+      { $set: { stockDeducted: true } }
+    );
+    if (!claimed) {
+      order.stockDeducted = true;
+      return order;
     }
+
+    const deducted = [];
+    try {
+      for (const item of order.items) {
+        if (!item.product) continue;
+        const res = await Product.updateOne(
+          { _id: item.product, stock: { $gte: item.quantity } },
+          { $inc: { stock: -item.quantity } }
+        );
+        if (res.modifiedCount === 0) {
+          throw ApiError.badRequest(`Insufficient stock for ${item.name || 'product'}`);
+        }
+        deducted.push(item);
+      }
+    } catch (err) {
+      // Roll back any items already deducted in this loop and release the claim.
+      for (const item of deducted) {
+        await Product.updateOne({ _id: item.product }, { $inc: { stock: item.quantity } });
+      }
+      await Order.updateOne({ _id: order._id }, { $set: { stockDeducted: false } });
+      throw err;
+    }
+
     order.stockDeducted = true;
     await notifyLowStock(order.items.map((i) => i.product).filter(Boolean));
-  } else if (isCancelled && order.stockDeducted) {
+  } else if (!shouldHold && order.stockDeducted) {
+    const released = await Order.findOneAndUpdate(
+      { _id: order._id, stockDeducted: true },
+      { $set: { stockDeducted: false } }
+    );
+    if (!released) {
+      order.stockDeducted = false;
+      return order;
+    }
+
     for (const item of order.items) {
       if (!item.product) continue;
       await Product.updateOne({ _id: item.product }, { $inc: { stock: item.quantity } });

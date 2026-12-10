@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 /**
@@ -10,6 +10,12 @@ import { useLocation } from 'react-router-dom';
 export default function ScrollToTop() {
   const { pathname, hash } = useLocation();
 
+  useLayoutEffect(() => {
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    }
+  }, [pathname, hash]);
+
   useEffect(() => {
     if (hash) {
       // The target section mounts with this navigation, so wait a frame for it.
@@ -20,8 +26,6 @@ export default function ScrollToTop() {
       });
       return () => cancelAnimationFrame(frame);
     }
-
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
     return undefined;
   }, [pathname, hash]);
 

@@ -48,7 +48,7 @@ export default function About({ onOpenQuoteModal }) {
 
         <div className="relative container-page max-w-4xl text-center">
           <Reveal>
-            <Breadcrumbs trail={BREADCRUMB_TRAIL} />
+            <Breadcrumbs trail={BREADCRUMB_TRAIL} align="center" />
             <span className="block text-xs uppercase tracking-widest text-cyan-400 mb-6 font-bold">
               About Care Dent
             </span>

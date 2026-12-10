@@ -24,13 +24,13 @@ export default function GoogleCallback() {
   const started = useRef(false);
 
   useEffect(() => {
-    if (!code || started.current) return;
+    if (!code || user || started.current) return;
     started.current = true;
 
     completeGoogleSignIn(code)
       .then((account) => navigate(account.role === 'admin' ? '/admin' : '/portal', { replace: true }))
       .catch(() => setFailed(true));
-  }, [code, completeGoogleSignIn, navigate]);
+  }, [code, user, completeGoogleSignIn, navigate]);
 
   if (!code || failed) {
     return <Navigate to="/login?error=google-failed" replace />;

@@ -111,9 +111,6 @@ export const adminReplyQuotation = asyncHandler(async (req, res) => {
   const quotation = await Quotation.findById(req.params.id);
   if (!quotation) throw ApiError.notFound('Quotation not found');
 
-  quotation.adminReply = { message: req.body.message, sentAt: new Date() };
-  await quotation.save();
-
   const mail = await sendMail({
     to: quotation.email,
     subject: `Re: your quote request ${quotation.reference} - Care Dent`,
@@ -124,6 +121,9 @@ export const adminReplyQuotation = asyncHandler(async (req, res) => {
       footerNote: 'A Care Dent representative will also call you at a convenient time to go over this in more detail.',
     }),
   });
+
+  quotation.adminReply = { message: req.body.message, sentAt: new Date() };
+  await quotation.save();
 
   res.json({ success: true, data: quotation, mail });
 });

@@ -51,7 +51,7 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
   email,
-  password: z.string().min(1, 'Password is required'),
+  password: z.string().min(1, 'Password is required').max(128),
 });
 
 export const updateMeSchema = z.object({
@@ -103,10 +103,12 @@ export const quotationSchema = z.object({
   notes: z.string().trim().max(2000).optional().or(z.literal('')),
 });
 
+const optionalDate = z.union([z.literal(''), z.null(), z.coerce.date()]).transform((v) => (v === '' ? null : v)).optional();
+
 export const quotationUpdateSchema = z.object({
   status: oneOf(QUOTATION_STATUSES).optional(),
   quotedAmount: z.coerce.number().min(0).optional(),
-  validTill: z.coerce.date().optional(),
+  validTill: optionalDate,
   adminNotes: z.string().trim().max(2000).optional(),
 });
 
@@ -159,14 +161,23 @@ export const ticketUpdateSchema = z.object({
   status: oneOf(TICKET_STATUSES).optional(),
   priority: oneOf(PRIORITIES).optional(),
   assignedEngineer: z.string().trim().max(120).optional(),
-  scheduledFor: z.coerce.date().optional(),
+  scheduledFor: optionalDate,
   resolutionNotes: z.string().trim().max(2000).optional(),
   note: z.string().trim().max(500).optional(),
 });
 
+const safeAssetUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(
+    (v) => v === '' || /^https?:\/\//i.test(v) || v.startsWith('/'),
+    'URL must be an http(s) link or a site-relative path'
+  );
+
 /* ---------------- product ---------------- */
 export const productSchema = z.object({
-  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]+$/, 'Slug can only use lowercase letters, numbers and dashes'),
+  slug: z.string().trim().toLowerCase().max(120).regex(/^[a-z0-9-]+$/, 'Slug can only use lowercase letters, numbers and dashes'),
   name: trimmed(2, 160, 'Name'),
   tagline: z.string().trim().max(200).optional().or(z.literal('')),
   kind: oneOf(PRODUCT_KINDS),
@@ -175,11 +186,11 @@ export const productSchema = z.object({
   brand: z.string().trim().max(80).optional().or(z.literal('')),
   badge: z.string().trim().max(60).optional().or(z.literal('')),
   description: trimmed(10, 4000, 'Description'),
-  heroImage: z.string().trim().optional().or(z.literal('')),
-  images: z.array(z.string().trim()).max(12).optional(),
+  heroImage: safeAssetUrl.optional().or(z.literal('')),
+  images: z.array(safeAssetUrl).max(12).optional(),
   keyDifferentiators: z.array(z.string().trim().max(300)).max(20).optional(),
-  specifications: z.array(z.object({ label: z.string().trim().min(1), value: z.string().trim().min(1) })).max(40).optional(),
-  brochureUrl: z.string().trim().optional().or(z.literal('')),
+  specifications: z.array(z.object({ label: z.string().trim().min(1).max(120), value: z.string().trim().min(1).max(300) })).max(40).optional(),
+  brochureUrl: safeAssetUrl.optional().or(z.literal('')),
   price: z.coerce.number().min(0).optional(),
   priceOnRequest: z.coerce.boolean().optional(),
   stock: z.coerce.number().int().min(0).optional(),
@@ -208,8 +219,9 @@ export const orderSchema = z.object({
         unitPrice: z.coerce.number().min(0).default(0),
       })
     )
-    .min(1, 'Add at least one item'),
-  expectedDelivery: z.coerce.date().optional(),
+    .min(1, 'Add at least one item')
+    .max(50),
+  expectedDelivery: optionalDate,
   assignedEngineer: z.string().trim().max(120).optional(),
   notes: z.string().trim().max(2000).optional(),
 });
@@ -217,8 +229,8 @@ export const orderSchema = z.object({
 export const orderUpdateSchema = z.object({
   status: oneOf(ORDER_STATUSES).optional(),
   note: z.string().trim().max(500).optional(),
-  expectedDelivery: z.coerce.date().optional(),
-  installationDate: z.coerce.date().optional(),
+  expectedDelivery: optionalDate,
+  installationDate: optionalDate,
   assignedEngineer: z.string().trim().max(120).optional(),
   notes: z.string().trim().max(2000).optional(),
 });
@@ -238,7 +250,8 @@ export const invoiceSchema = z.object({
         unitPrice: z.coerce.number().min(0).default(0),
       })
     )
-    .min(1, 'Add at least one line item'),
+    .min(1, 'Add at least one line item')
+    .max(50),
   taxPercent: z.coerce.number().min(0).max(100).default(18),
   dueOn: z.coerce.date().optional(),
 });

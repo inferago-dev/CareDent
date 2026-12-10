@@ -69,7 +69,7 @@ export default function Hero({ onOpenQuoteModal }) {
       </div>
 
       <div ref={parallaxRef} className="relative container-page max-w-7xl will-change-transform w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-16 lg:gap-24 items-center">
 
           {/* Left Content */}
           <div className="lg:col-span-7 space-y-6">

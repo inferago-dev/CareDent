@@ -15,6 +15,11 @@ const rupees = new Intl.NumberFormat('en-IN', {
 
 export const formatCurrency = (value) => (typeof value === 'number' ? rupees.format(value) : '—');
 
+export const formatFileSize = (bytes) => {
+  if (!bytes) return '';
+  return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+};
+
 export const formatDate = (value) =>
   value
     ? new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })

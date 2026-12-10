@@ -213,3 +213,9 @@ export const fileUrl = (path) => {
   if (!path) return '';
   return /^https?:\/\//.test(path) ? path : `${FILE_ROOT}${path.startsWith('/') ? path : `/${path}`}`;
 };
+
+/** Resolves uploaded `/uploads/...` paths against the API origin while leaving bundled `/products/...` paths relative to the frontend. */
+export const assetUrl = (path) => {
+  if (!path) return '';
+  return path.startsWith('/uploads/') || path.startsWith('uploads/') ? fileUrl(path) : path;
+};

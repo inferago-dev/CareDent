@@ -43,11 +43,16 @@ invoiceSchema.pre('save', function computeTotals(next) {
   }
   this.taxAmount = Math.round((this.subtotal * this.taxPercent) / 100);
   this.amount = this.subtotal + this.taxAmount;
-  if (this.amountPaid >= this.amount && this.amount > 0) {
-    this.status = 'Paid';
-    if (!this.paidOn) this.paidOn = new Date();
-  } else if (this.amountPaid > 0) {
-    this.status = 'Partially Paid';
+  if (this.status !== 'Cancelled') {
+    if (this.amountPaid >= this.amount && this.amount > 0) {
+      this.status = 'Paid';
+      if (!this.paidOn) this.paidOn = new Date();
+    } else if (this.amountPaid > 0) {
+      this.status = 'Partially Paid';
+    } else if (this.status === 'Paid' || this.status === 'Partially Paid') {
+      this.status = 'Sent';
+      this.paidOn = undefined;
+    }
   }
   next();
 });

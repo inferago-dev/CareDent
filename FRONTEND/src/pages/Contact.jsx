@@ -261,7 +261,7 @@ export default function Contact() {
                         <CheckCircle2 className="w-8 h-8 text-cyan-600" />
                       </div>
                       <div>
-                        <h4 className="text-2xl font-medium tracking-tighter text-blue-950">Message received!</h4>
+                        <h3 className="text-2xl font-medium tracking-tighter text-blue-950">Message received!</h3>
                         <p className="text-sm text-slate-500 mt-2 tracking-tight">
                           Thank you, <strong className="text-slate-700">{form.name}</strong>. We&apos;ll reply to{' '}
                           <strong className="text-slate-700">{form.email}</strong> shortly.

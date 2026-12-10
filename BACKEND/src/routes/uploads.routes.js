@@ -48,7 +48,7 @@ router.get('/:bucket/:name', asyncHandler(async (req, res) => {
   // A PDF from a customer's own site assessment should download, not render
   // in a tab on our origin.
   if (contentType === 'application/pdf') {
-    res.setHeader('Content-Disposition', `inline; filename="${name}"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
   }
   if (object.contentLength != null) res.setHeader('Content-Length', object.contentLength);
   if (object.lastModified) res.setHeader('Last-Modified', object.lastModified.toUTCString());

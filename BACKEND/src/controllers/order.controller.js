@@ -1,4 +1,5 @@
 import Order from '../models/Order.js';
+import Product from '../models/Product.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { nextReference } from '../utils/reference.js';
@@ -26,8 +27,11 @@ export const trackOrder = asyncHandler(async (req, res) => {
       deliveredAt: order.deliveredAt,
       installationDate: order.installationDate,
       assignedEngineer: order.assignedEngineer,
-      // Mask the customer name - only the initial is shown publicly.
-      customer: order.clinicName || `${order.customerName.split(' ')[0]} ...`,
+      // Mask the customer/clinic name - only the initial is shown publicly.
+      customer: (() => {
+        const raw = (order.clinicName || order.customerName || '').trim();
+        return raw ? `${raw[0]}***` : 'Customer';
+      })(),
       items: order.items.map((i) => ({ name: i.name, quantity: i.quantity })),
       timeline: order.timeline,
     },
@@ -120,5 +124,11 @@ export const adminUpdateOrder = asyncHandler(async (req, res) => {
 export const adminDeleteOrder = asyncHandler(async (req, res) => {
   const order = await Order.findByIdAndDelete(req.params.id);
   if (!order) throw ApiError.notFound('Order not found');
+  if (order.stockDeducted) {
+    for (const item of order.items) {
+      if (!item.product) continue;
+      await Product.updateOne({ _id: item.product }, { $inc: { stock: item.quantity } });
+    }
+  }
   res.json({ success: true, message: 'Order deleted' });
 });

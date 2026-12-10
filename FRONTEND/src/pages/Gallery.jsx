@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { assetUrl } from '../lib/api';
 import { X, ChevronLeft, ChevronRight, ArrowUpRight, ImageOff, Maximize2 } from 'lucide-react';
 import { GALLERY_ITEMS } from '../data/gallery';
 import { COMPANY_DETAILS } from '../data/products';
@@ -101,7 +102,7 @@ function Lightbox({ items, index, onClose, onStep }) {
         >
           <img
             key={item.src}
-            src={item.src}
+            src={assetUrl(item.src)}
             alt={item.title}
             className="max-h-[65vh] max-w-full object-contain rounded-2xl animate-fade-in"
             decoding="async"
@@ -244,7 +245,7 @@ export default function Gallery({ onOpenQuoteModal }) {
                   >
                     <div className="relative w-full aspect-4/3 bg-slate-50 overflow-hidden">
                       <img
-                        src={item.src}
+                        src={assetUrl(item.src)}
                         alt={item.title}
                         loading="lazy"
                         className="w-full h-full object-contain p-6 mix-blend-multiply group-hover:scale-[1.06] transition-transform duration-700 ease-out"

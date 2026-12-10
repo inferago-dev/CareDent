@@ -3,7 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { ArrowUpRight, Search, X } from 'lucide-react';
 import Reveal from '../components/Reveal';
 import useFetch from '../hooks/useFetch';
-import { catalogApi } from '../lib/api';
+import { catalogApi, assetUrl } from '../lib/api';
 import { DENTAL_CHAIRS, OTHER_EQUIPMENT } from '../data/products';
 import { LoadingBlock } from '../components/ui';
 import Seo from '../components/Seo';
@@ -362,7 +362,7 @@ function ProductCard({ product, tag, idx, onOpenQuoteModal }) {
       <div className="group h-full flex flex-col bg-white rounded-2xl border border-slate-200 overflow-hidden hover:border-cyan-200 hover:shadow-xl hover:shadow-cyan-900/5 transition-all duration-500">
         <Link to={href} className="relative block h-60 bg-slate-50 overflow-hidden">
           <img
-            src={product.heroImage || product.image}
+            src={assetUrl(product.heroImage || product.image)}
             alt={product.name}
             loading="lazy"
             className="w-full h-full object-contain p-6 mix-blend-multiply transition-transform duration-700 ease-out group-hover:scale-[1.06]"

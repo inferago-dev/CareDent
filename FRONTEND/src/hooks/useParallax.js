@@ -26,6 +26,7 @@ export default function useParallax(speed = 0.08) {
     const isSmallScreen = window.matchMedia('(max-width: 1023px)').matches;
     if (prefersReducedMotion || isSmallScreen) return undefined;
 
+    isRunning.current = true;
     // Promote to its own compositor layer
     node.style.willChange = 'transform';
 

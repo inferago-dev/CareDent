@@ -44,6 +44,7 @@ export const dashboard = asyncHandler(async (_req, res) => {
     Product.find({ isActive: true, stock: { $gt: 0 }, ...LOW_STOCK_EXPR })
       .sort({ stock: 1 }).limit(8)
       .select('name slug stock lowStockThreshold reorderQuantity').lean(),
+    Product.countDocuments({ isActive: true, stock: { $gt: 0 }, ...LOW_STOCK_EXPR }),
     Product.countDocuments({ isActive: true, stock: { $lte: 0 } }),
   ]);
 
@@ -60,7 +61,7 @@ export const dashboard = asyncHandler(async (_req, res) => {
         messagesNew,
         revenueCollected: revenueAgg[0]?.collected || 0,
         revenueBilled: revenueAgg[0]?.billed || 0,
-        lowStock: lowStockItems.length,
+        lowStock: lowStockCount,
         outOfStock: outOfStockCount,
       },
       recentOrders,
@@ -103,8 +104,8 @@ export const getCustomer = asyncHandler(async (req, res) => {
 });
 
 export const setCustomerActive = asyncHandler(async (req, res) => {
-  const user = await User.findByIdAndUpdate(
-    req.params.id,
+  const user = await User.findOneAndUpdate(
+    { _id: req.params.id, role: 'customer' },
     { isActive: Boolean(req.body.isActive) },
     { new: true }
   );
@@ -127,7 +128,10 @@ export const adminUpdateCustomer = asyncHandler(async (req, res) => {
   if (city !== undefined) patch.city = city;
   if (address !== undefined) patch.address = address;
 
-  const user = await User.findByIdAndUpdate(req.params.id, patch, { new: true, runValidators: true });
+  const user = await User.findOneAndUpdate({ _id: req.params.id, role: 'customer' }, patch, {
+    new: true,
+    runValidators: true,
+  });
   if (!user) throw ApiError.notFound('Customer not found');
   res.json({ success: true, data: user.toPublic() });
 });

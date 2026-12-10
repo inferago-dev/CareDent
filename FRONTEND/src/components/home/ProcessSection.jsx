@@ -65,8 +65,8 @@ export default function ProcessSection() {
           {STEPS.map((step, idx) => {
             const Icon = step.icon;
             return (
-              <Reveal key={step.title} delay={idx * 100} y={28} duration={850}>
-                <li className="group h-full list-none bg-white border border-slate-200 rounded-2xl p-6 space-y-4 hover:border-cyan-200 hover:shadow-xl hover:shadow-cyan-900/5 transition-all duration-500">
+              <Reveal key={step.title} as="li" delay={idx * 100} y={28} duration={850} className="list-none h-full">
+                <div className="group h-full bg-white border border-slate-200 rounded-2xl p-6 space-y-4 hover:border-cyan-200 hover:shadow-xl hover:shadow-cyan-900/5 transition-all duration-500">
                   <div className="flex items-center justify-between">
                     <div className="w-11 h-11 rounded-xl bg-cyan-100 text-cyan-600 flex items-center justify-center group-hover:bg-cyan-600/30 transition-colors duration-500">
                       <Icon className="w-5 h-5" />
@@ -77,7 +77,7 @@ export default function ProcessSection() {
                   </div>
                   <h3 className="text-base font-medium text-slate-900 leading-tight tracking-tight">{step.title}</h3>
                   <p className="text-sm text-slate-500 leading-relaxed tracking-tight">{step.body}</p>
-                </li>
+                </div>
               </Reveal>
             );
           })}

@@ -109,7 +109,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
     // CLIENT_URL may list several allowed origins; the first is the canonical
     // site, and a reset link has to point somewhere specific.
     const site = env.clientUrl.split(',')[0].trim().replace(/\/+$/, '');
-    await sendMail({
+    sendMail({
       to: user.email,
       subject: 'Reset your Care Dent password',
       html: passwordResetEmail({
@@ -117,7 +117,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
         url: `${site}/reset-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(user.email)}`,
         minutes: RESET_TTL_MINUTES,
       }),
-    });
+    }).catch(() => {});
   }
 
   res.json({ success: true, message: RESET_REQUESTED });

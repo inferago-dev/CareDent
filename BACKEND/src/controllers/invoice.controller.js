@@ -51,6 +51,9 @@ export const adminUpdateInvoice = asyncHandler(async (req, res) => {
 export const adminRecordPayment = asyncHandler(async (req, res) => {
   const invoice = await Invoice.findById(req.params.id);
   if (!invoice) throw ApiError.notFound('Invoice not found');
+  if (invoice.status === 'Cancelled' || invoice.status === 'Draft') {
+    throw ApiError.badRequest(`Cannot record payment on a ${invoice.status.toLowerCase()} invoice`);
+  }
 
   invoice.amountPaid = Math.min(req.body.amountPaid, invoice.amount);
   if (req.body.paymentMethod) invoice.paymentMethod = req.body.paymentMethod;

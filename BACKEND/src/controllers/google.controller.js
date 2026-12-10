@@ -138,41 +138,41 @@ export const googleCallback = asyncHandler(async (req, res) => {
    */
   if (!emailVerified) return failTo(res, 'google-unverified');
 
-  const normalisedEmail = String(email).toLowerCase().trim();
-  let user = await User.findOne({ googleId: sub });
+  let user;
+  try {
+    const normalisedEmail = String(email).toLowerCase().trim();
+    user = await User.findOne({ googleId: sub });
 
-  if (!user) {
-    user = await User.findOne({ email: normalisedEmail });
-    if (user) {
-      // Same verified address, so this is the same person arriving a new way.
-      user.googleId = sub;
-      await user.save({ validateBeforeSave: false });
-    } else {
-      user = await User.create({
-        googleId: sub,
-        email: normalisedEmail,
-        name: name || normalisedEmail.split('@')[0],
-        // Never from the profile: Google does not decide who is an admin here.
-        role: 'customer',
-      });
+    if (!user) {
+      user = await User.findOne({ email: normalisedEmail });
+      if (user) {
+        // Same verified address, so this is the same person arriving a new way.
+        if (!user.isActive) return failTo(res, 'account-disabled');
+        user.googleId = sub;
+        await user.save({ validateBeforeSave: false });
+      } else {
+        user = await User.create({
+          googleId: sub,
+          email: normalisedEmail,
+          name: name || normalisedEmail.split('@')[0],
+          // Never from the profile: Google does not decide who is an admin here.
+          role: 'customer',
+        });
+      }
     }
+
+    if (!user.isActive) return failTo(res, 'account-disabled');
+
+    user.lastLoginAt = new Date();
+    await user.save({ validateBeforeSave: false });
+
+    const handoff = generateToken();
+    await issueToken(user, 'oauth-exchange', handoff, EXCHANGE_TTL_MS);
+    res.redirect(`${siteUrl()}/auth/google?code=${encodeURIComponent(handoff)}`);
+  } catch (err) {
+    console.error(`[google] ${err.message}`);
+    return failTo(res, 'google-failed');
   }
-
-  if (!user.isActive) return failTo(res, 'account-disabled');
-
-  user.lastLoginAt = new Date();
-  await user.save({ validateBeforeSave: false });
-
-  /*
-   * Hand the session over through a single-use code rather than the JWT
-   * itself. The app keeps its token in localStorage, so the token has to reach
-   * JavaScript somehow - and a JWT in a redirect URL is written to browser
-   * history and offered to the next page as a Referer. This code is worth
-   * nothing sixty seconds later or a second time.
-   */
-  const handoff = generateToken();
-  await issueToken(user, 'oauth-exchange', handoff, EXCHANGE_TTL_MS);
-  res.redirect(`${siteUrl()}/auth/google?code=${encodeURIComponent(handoff)}`);
 });
 
 /* ------------------------------ step 3 ------------------------------ */

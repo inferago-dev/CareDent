@@ -120,12 +120,7 @@ export default function PreInstallation({ onOpenQuoteModal }) {
 
         <div className="relative container-page max-w-4xl text-center">
           <Reveal>
-            <div className="text-xs text-slate-400 flex items-center justify-center gap-2 mb-6">
-              <Link to="/services" className="hover:text-cyan-400 transition-colors">Services</Link>
-              <span className="text-slate-600">/</span>
-              <span className="text-slate-200">Pre-Installation</span>
-            </div>
-            <Breadcrumbs trail={BREADCRUMB_TRAIL} />
+            <Breadcrumbs trail={BREADCRUMB_TRAIL} align="center" />
             <span className="block text-xs uppercase tracking-widest text-cyan-400 mb-6 font-bold">
               Pre-Installation & Site Readiness
             </span>

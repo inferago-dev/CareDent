@@ -96,7 +96,7 @@ export default function ClinicSetup({ onOpenQuoteModal }) {
         <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none mix-blend-screen transform -translate-y-1/2 translate-x-1/4" />
         <div className="relative container-page max-w-4xl text-center">
           <Reveal>
-            <Breadcrumbs trail={BREADCRUMB_TRAIL} />
+            <Breadcrumbs trail={BREADCRUMB_TRAIL} align="center" />
             <span className="block text-xs uppercase tracking-widest text-cyan-400 mb-6 font-bold">
               Opening a Dental Practice
             </span>

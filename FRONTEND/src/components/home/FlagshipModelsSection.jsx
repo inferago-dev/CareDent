@@ -3,6 +3,7 @@ import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import useCatalogue from '../../hooks/useCatalogue';
 import Reveal from '../Reveal';
 import useParallax from '../../hooks/useParallax';
+import { assetUrl } from '../../lib/api';
 
 
 export default function FlagshipModelsSection({ onOpenQuoteModal }) {
@@ -41,13 +42,13 @@ export default function FlagshipModelsSection({ onOpenQuoteModal }) {
         {/* Product Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {CHAIRS.map((chair, idx) => (
-            <Reveal key={chair.id} delay={idx * 120} variant="scale" scale={0.96} duration={900}>
-              <div className="group relative flex flex-col rounded-3xl bg-white border border-slate-100 hover:shadow-blue-950/10 hover:-translate-y-1.5 overflow-hidden transition-all duration-500 h-full cursor-pointer">
+            <Reveal key={chair._id || chair.id || chair.slug} delay={idx * 120} variant="scale" scale={0.96} duration={900}>
+              <div className="group relative flex flex-col rounded-3xl bg-white border border-slate-100 hover:shadow-blue-950/10 hover:-translate-y-1.5 overflow-hidden transition-all duration-500 h-full">
 
                 {/* Image area */}
                 <div className="relative h-52 overflow-hidden bg-slate-100">
                   <img
-                    src={chair.heroImage}
+                    src={assetUrl(chair.heroImage)}
                     alt={chair.name}
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                     loading="lazy"

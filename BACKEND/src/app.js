@@ -10,6 +10,7 @@ import { notFoundHandler, errorHandler } from './middleware/error.js';
 import ApiError from './utils/ApiError.js';
 import { env, isProd } from './config/env.js';
 import uploadRoutes from './routes/uploads.routes.js';
+import { cleanupOnFailure } from './middleware/upload.js';
 import mongoSanitize from './middleware/sanitize.js';
 
 const app = express();
@@ -18,7 +19,10 @@ app.set('trust proxy', 1);
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
-const allowedOrigins = env.clientUrl.split(',').map((s) => s.trim()).filter(Boolean);
+const allowedOrigins = env.clientUrl
+  .split(',')
+  .map((s) => s.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 app.use(
   cors({
     origin(origin, cb) {
@@ -55,7 +59,16 @@ app.use(
 // filesystem, so the bucket can stay private. Only the two generated path
 // segments are addressable: no directory listings and no dotfiles, because
 // there is no directory to walk.
-app.use('/uploads', uploadRoutes);
+app.use(
+  '/uploads',
+  rateLimit({
+    windowMs: 60 * 1000,
+    limit: 300,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+  }),
+  uploadRoutes
+);
 
 app.use('/api', routes);
 
@@ -64,6 +77,7 @@ app.get('/', (_req, res) =>
 );
 
 app.use(notFoundHandler);
+app.use(cleanupOnFailure);
 app.use(errorHandler);
 
 export default app;

@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { protect } from '../middleware/auth.js';
+import validate from '../middleware/validate.js';
+import { idParamSchema } from '../validators/schemas.js';
 import * as portal from '../controllers/portal.controller.js';
 import * as order from '../controllers/order.controller.js';
 import * as quotation from '../controllers/quotation.controller.js';
@@ -12,7 +14,7 @@ router.use(protect);
 
 router.get('/overview', portal.overview);
 router.get('/orders', order.myOrders);
-router.get('/orders/:id', order.myOrder);
+router.get('/orders/:id', validate({ params: idParamSchema }), order.myOrder);
 router.get('/quotations', quotation.myQuotations);
 router.get('/service-requests', ticket.myTickets);
 router.get('/invoices', invoice.myInvoices);

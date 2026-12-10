@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
 import { adminApi } from '../../lib/api';
 import { Spinner, StatusPill } from '../../components/ui';
 import { formatCurrency, formatDate } from '../../lib/format';
@@ -13,12 +13,19 @@ function Invoices({ notify }) {
   const [paying, setPaying] = useState(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState(null);
+  const [customers, setCustomers] = useState([]);
+
+  useEffect(() => {
+    if (!creating || customers.length > 0) return;
+    adminApi.customers({ limit: 100 }).then((r) => setCustomers(r.data || [])).catch(() => {});
+  }, [creating, customers.length]);
 
   const create = async () => {
     setSaving(true);
     setFormError(null);
     try {
       await adminApi.createInvoice({
+        ...(creating.user ? { user: creating.user } : {}),
         customerName: creating.customerName,
         clinicName: creating.clinicName || undefined,
         description: creating.description || undefined,
@@ -54,12 +61,23 @@ function Invoices({ notify }) {
     }
   };
 
+  const remove = async (inv) => {
+    if (!window.confirm(`Delete invoice ${inv.reference}? This cannot be undone.`)) return;
+    try {
+      await adminApi.deleteInvoice(inv._id);
+      notify('Invoice deleted');
+      reload();
+    } catch (err) {
+      notify(err.message, 'error');
+    }
+  };
+
   return (
     <>
       <ListShell
         title="Invoices" subtitle="Billing and payment status"
         search={search} setSearch={setSearch} loading={loading} error={error} reload={reload}
-        action={<Btn onClick={() => { setCreating({ customerName: '', clinicName: '', description: '', lineDescription: '', quantity: 1, unitPrice: 0, taxPercent: 18, dueOn: '' }); setFormError(null); }}><Plus className="w-3.5 h-3.5" /> New invoice</Btn>}
+        action={<Btn onClick={() => { setCreating({ user: '', customerName: '', clinicName: '', description: '', lineDescription: '', quantity: 1, unitPrice: 0, taxPercent: 18, dueOn: '' }); setFormError(null); }}><Plus className="w-3.5 h-3.5" /> New invoice</Btn>}
       >
         <DataTable head={['Ref', 'Customer', 'Description', 'Issued', 'Amount', 'Paid', 'Status', '']} empty="No invoices yet.">
           {items.map((inv) => (
@@ -71,7 +89,12 @@ function Invoices({ notify }) {
               <Td className="font-medium text-slate-900">{formatCurrency(inv.amount)}</Td>
               <Td>{formatCurrency(inv.amountPaid)}</Td>
               <Td><StatusPill status={inv.status} /></Td>
-              <Td><div className="flex justify-end"><Btn variant="ghost" onClick={() => { setPaying({ ...inv, amountPaid: inv.amountPaid, paymentMethod: inv.paymentMethod || 'Bank Transfer' }); setFormError(null); }}>Payment</Btn></div></Td>
+              <Td>
+                <div className="flex items-center gap-1.5 justify-end">
+                  <Btn variant="ghost" onClick={() => { setPaying({ ...inv, amountPaid: inv.amountPaid, paymentMethod: inv.paymentMethod || 'Bank Transfer' }); setFormError(null); }}>Payment</Btn>
+                  <Btn variant="danger" onClick={() => remove(inv)}><Trash2 className="w-3.5 h-3.5" /></Btn>
+                </div>
+              </Td>
             </tr>
           ))}
         </DataTable>
@@ -84,6 +107,25 @@ function Invoices({ notify }) {
         {creating && (
           <>
             {formError && <ErrorLine message={formError} />}
+            {customers.length > 0 && (
+              <Field label="Link portal customer (optional)">
+                <select
+                  className={inputClass}
+                  value={creating.user || ''}
+                  onChange={(e) => {
+                    const c = customers.find((x) => x._id === e.target.value);
+                    setCreating((prev) => ({
+                      ...prev,
+                      user: e.target.value,
+                      ...(c ? { customerName: c.name || prev.customerName, clinicName: c.clinicName || prev.clinicName } : {}),
+                    }));
+                  }}
+                >
+                  <option value="">Unlinked</option>
+                  {customers.map((c) => <option key={c._id} value={c._id}>{c.clinicName || c.name} ({c.email})</option>)}
+                </select>
+              </Field>
+            )}
             <div className="grid grid-cols-2 gap-4">
               <Field label="Customer name"><input className={inputClass} value={creating.customerName} onChange={(e) => setCreating({ ...creating, customerName: e.target.value })} /></Field>
               <Field label="Clinic"><input className={inputClass} value={creating.clinicName} onChange={(e) => setCreating({ ...creating, clinicName: e.target.value })} /></Field>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ShoppingBag, FileText, Wrench, Download, User, LogOut,
@@ -10,7 +10,7 @@ import useFetch from '../hooks/useFetch';
 import { portalApi, authApi, fileUrl } from '../lib/api';
 import Seo from '../components/Seo';
 import { LoadingBlock, ErrorBlock, EmptyBlock, StatusPill } from '../components/ui';
-import { formatCurrency, formatDate } from '../lib/format';
+import { formatCurrency, formatDate, formatFileSize } from '../lib/format';
 import { FieldError } from '../components/form';
 
 export default function Portal() {
@@ -184,7 +184,7 @@ export default function Portal() {
               <Stat label="Outstanding" value={formatCurrency(stats.outstanding)} tone={stats.outstanding > 0 ? 'text-red-600' : 'text-emerald-600'} small />
             </div>
 
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8 space-y-6">
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-4 sm:p-8 space-y-6">
 
               {activeTab === 'orders' && (
                 <Section title="Your equipment orders" action={<Link to="/products" className="text-xs font-bold text-cyan-600 hover:underline">+ Browse products</Link>}>
@@ -328,7 +328,7 @@ export default function Portal() {
                           <div className="min-w-0">
                             <div className="text-sm font-medium text-slate-900 truncate">{doc.title}</div>
                             <div className="text-xs text-slate-500">
-                              {doc.category} · {doc.fileSize ? `${(doc.fileSize / 1048576).toFixed(1)} MB` : ''} · {formatDate(doc.createdAt)}
+                              {doc.category}{doc.fileSize ? ` · ${formatFileSize(doc.fileSize)}` : ''} · {formatDate(doc.createdAt)}
                             </div>
                           </div>
                         </a>
@@ -382,6 +382,15 @@ function AccountSettings({ user }) {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
+  const timersRef = useRef({ profile: null, pw: null });
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      if (timers.profile) clearTimeout(timers.profile);
+      if (timers.pw) clearTimeout(timers.pw);
+    };
+  }, []);
 
   const saveProfile = async (e) => {
     e.preventDefault();
@@ -392,7 +401,8 @@ function AccountSettings({ user }) {
     try {
       await updateProfile(form);
       setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
+      if (timersRef.current.profile) clearTimeout(timersRef.current.profile);
+      timersRef.current.profile = setTimeout(() => setSaved(false), 3000);
     } catch (err) {
       setError(err.message);
       setFieldErrors(err.fieldErrors || {});
@@ -421,7 +431,8 @@ function AccountSettings({ user }) {
       await authApi.changePassword({ currentPassword: pw.currentPassword, newPassword: pw.newPassword });
       setPw({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setPwSaved(true);
-      setTimeout(() => setPwSaved(false), 3000);
+      if (timersRef.current.pw) clearTimeout(timersRef.current.pw);
+      timersRef.current.pw = setTimeout(() => setPwSaved(false), 3000);
     } catch (err) {
       setPwError(err.message);
       setPwFieldErrors(err.fieldErrors || {});

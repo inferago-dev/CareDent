@@ -19,8 +19,9 @@ function Quotations({ notify }) {
     if (!replyText.trim()) return;
     setSendingReply(true);
     try {
-      await adminApi.replyQuotation(editing._id, replyText.trim());
+      const res = await adminApi.replyQuotation(editing._id, replyText.trim());
       notify(`Reply emailed to ${editing.email}`);
+      setEditing((prev) => (prev ? { ...prev, adminReply: res?.data?.adminReply || { message: replyText.trim(), sentAt: new Date().toISOString() } } : null));
       setReplyText('');
       reload();
     } catch (err) {
@@ -37,11 +38,12 @@ function Quotations({ notify }) {
       await adminApi.updateQuotation(editing._id, {
         status: editing.status,
         ...(editing.quotedAmount !== '' && editing.quotedAmount != null ? { quotedAmount: Number(editing.quotedAmount) } : {}),
-        ...(editing.validTill ? { validTill: editing.validTill } : {}),
-        adminNotes: editing.adminNotes || undefined,
+        validTill: editing.validTill || null,
+        adminNotes: editing.adminNotes ?? '',
       });
       notify(`Quotation ${editing.reference} updated`);
       setEditing(null);
+      setReplyText('');
       reload();
     } catch (err) {
       setFormError(err.message);
@@ -78,7 +80,7 @@ function Quotations({ notify }) {
       <Modal
         open={Boolean(editing)} onClose={() => { setEditing(null); setReplyText(''); }}
         title={editing ? `Quotation ${editing.reference}` : ''}
-        footer={<><Btn variant="ghost" onClick={() => setEditing(null)}>Cancel</Btn><Btn onClick={save} disabled={saving}>{saving ? <Spinner className="w-3.5 h-3.5 text-white" /> : 'Save'}</Btn></>}
+        footer={<><Btn variant="ghost" onClick={() => { setEditing(null); setReplyText(''); }}>Cancel</Btn><Btn onClick={save} disabled={saving}>{saving ? <Spinner className="w-3.5 h-3.5 text-white" /> : 'Save'}</Btn></>}
       >
         {editing && (
           <>
@@ -94,7 +96,7 @@ function Quotations({ notify }) {
                 {QUOTATION_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </Field>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Quoted amount (₹)">
                 <input type="number" min="0" className={inputClass} value={editing.quotedAmount} onChange={(e) => setEditing({ ...editing, quotedAmount: e.target.value })} />
               </Field>

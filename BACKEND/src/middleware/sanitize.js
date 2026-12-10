@@ -3,9 +3,12 @@
  * controls, so a request can never smuggle a Mongo operator into a query
  * (e.g. { email: { "$gt": "" } } turning a login lookup into "any user").
  */
-function stripOperators(obj) {
+const MAX_DEPTH = 32;
+
+function stripOperators(obj, depth = 0) {
+  if (depth > MAX_DEPTH) return obj;
   if (Array.isArray(obj)) {
-    obj.forEach(stripOperators);
+    obj.forEach((item) => stripOperators(item, depth + 1));
     return obj;
   }
   if (obj && typeof obj === 'object') {
@@ -14,7 +17,7 @@ function stripOperators(obj) {
         delete obj[key];
         continue;
       }
-      stripOperators(obj[key]);
+      stripOperators(obj[key], depth + 1);
     }
   }
   return obj;

@@ -1,5 +1,6 @@
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { PassThrough } from 'node:stream';
 import multer from 'multer';
 import { env } from '../config/env.js';
 import ApiError from '../utils/ApiError.js';
@@ -53,13 +54,78 @@ function keyFor(file) {
  * buffered in memory is 80 MB held per in-flight request, and the public
  * site-assessment form takes six of them without a login.
  */
+function matchesMagicBytes(buf, mimetype) {
+  if (!buf || buf.length < 4) return false;
+  switch (mimetype) {
+    case 'image/jpeg':
+      return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    case 'image/png':
+      return buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+    case 'image/webp':
+      return buf.length >= 12 && buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP';
+    case 'image/avif':
+      return buf.length >= 12 && buf.subarray(4, 8).toString('ascii') === 'ftyp';
+    case 'application/pdf':
+      return buf.length >= 5 && buf.subarray(0, 5).toString('ascii') === '%PDF-';
+    default:
+      return false;
+  }
+}
+
 const storageEngine = {
   _handleFile(req, file, cb) {
     const key = keyFor(file);
-    putObject(key, file.stream, file.mimetype)
-      // multer merges this onto the `file` object the controllers receive.
-      .then(() => cb(null, { key, filename: path.basename(key), mimetype: file.mimetype }))
-      .catch(cb);
+    const chunks = [];
+    let total = 0;
+    let decided = false;
+    const pass = new PassThrough();
+
+    const fail = (err) => {
+      if (decided) return;
+      decided = true;
+      file.stream.unpipe?.(pass);
+      file.stream.destroy();
+      pass.destroy();
+      cb(err);
+    };
+
+    file.stream.on('data', (chunk) => {
+      if (decided) {
+        pass.write(chunk);
+        return;
+      }
+      chunks.push(chunk);
+      total += chunk.length;
+      if (total >= 16) {
+        const head = Buffer.concat(chunks);
+        if (!matchesMagicBytes(head, file.mimetype)) {
+          return fail(ApiError.badRequest(`File content does not match declared type (${file.mimetype}).`));
+        }
+        decided = true;
+        putObject(key, pass, file.mimetype)
+          .then(() => cb(null, { key, filename: path.basename(key), mimetype: file.mimetype }))
+          .catch(cb);
+        pass.write(head);
+      }
+    });
+
+    file.stream.on('end', () => {
+      if (!decided) {
+        const head = Buffer.concat(chunks);
+        if (!matchesMagicBytes(head, file.mimetype)) {
+          return fail(ApiError.badRequest(`File content does not match declared type (${file.mimetype}).`));
+        }
+        decided = true;
+        putObject(key, pass, file.mimetype)
+          .then(() => cb(null, { key, filename: path.basename(key), mimetype: file.mimetype }))
+          .catch(cb);
+        pass.end(head);
+      } else {
+        pass.end();
+      }
+    });
+
+    file.stream.on('error', fail);
   },
   _removeFile(req, file, cb) {
     deleteObject(file.key).then(() => cb(null), cb);

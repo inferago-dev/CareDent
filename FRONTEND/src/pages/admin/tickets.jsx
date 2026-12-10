@@ -20,10 +20,10 @@ function Tickets({ notify }) {
       await adminApi.updateServiceRequest(editing._id, {
         status: editing.status,
         priority: editing.priority,
-        assignedEngineer: editing.assignedEngineer || undefined,
+        assignedEngineer: editing.assignedEngineer || '',
         note: editing.note || undefined,
-        ...(editing.scheduledFor ? { scheduledFor: editing.scheduledFor } : {}),
-        resolutionNotes: editing.resolutionNotes || undefined,
+        scheduledFor: editing.scheduledFor || null,
+        resolutionNotes: editing.resolutionNotes ?? '',
       });
       notify(`Ticket ${editing.reference} updated`);
       setEditing(null);
