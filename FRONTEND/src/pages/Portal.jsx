@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ShoppingBag, FileText, Wrench, Download, User, LogOut,
-  FileDown, RefreshCw, ExternalLink, Mail, Check,
+  FileDown, RefreshCw, Mail, Check,
 } from 'lucide-react';
 import { COMPANY_DETAILS } from '../data/products';
 import { useAuth } from '../context/AuthContext';
@@ -13,8 +13,13 @@ import { LoadingBlock, ErrorBlock, EmptyBlock, StatusPill } from '../components/
 import { formatCurrency, formatDate, formatFileSize } from '../lib/format';
 import { FieldError } from '../components/form';
 
+const VALID_TABS = new Set(['orders', 'quotations', 'service', 'messages', 'invoices', 'downloads', 'account']);
+
 export default function Portal() {
-  const [activeTab, setActiveTab] = useState('orders');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const activeTab = VALID_TABS.has(tabParam) ? tabParam : 'orders';
+  const setActiveTab = (next) => setSearchParams({ tab: next }, { replace: true });
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -45,70 +50,47 @@ export default function Portal() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-800 flex flex-col lg:flex-row">
-      <Seo title="Customer Portal" noindex />
+    <div className="min-h-screen bg-white text-slate-800">
+      <Seo title="My Account" noindex />
 
-      {/*
-        SIDEBAR
-
-        On a phone this used to be `w-full` with the full seven-item menu, the
-        brand block and the account card stacked above the content - so opening
-        the portal meant scrolling past a screen and a half of navigation before
-        seeing a single order. Below lg it is now a compact bar with the tabs on
-        one horizontally scrolling row; the vertical sidebar returns at lg.
-      */}
-      <aside className="w-full lg:w-64 bg-blue-950 text-white shrink-0 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto p-4 lg:p-6 space-y-4 lg:space-y-8">
-        <div className="flex items-center justify-between gap-3">
-          <Link to="/" className="flex items-center gap-3 min-w-0">
-            <img
-              src="/CareDent_Logo.webp"
-              alt="CareDent"
-              className="h-10 w-auto object-contain shrink-0"
-            />
-            <div className="min-w-0">
-              <h3 className="font-bold text-base leading-tight">Customer Portal</h3>
-              <span className="text-xs text-cyan-400 font-semibold truncate block">
-                {user?.clinicName || COMPANY_DETAILS.name}
-              </span>
-            </div>
-          </Link>
-
-          {/* The sign-out and back-to-site actions live at the bottom of the
-              sidebar on desktop; on a phone that is below the fold. */}
-          <div className="flex items-center gap-1 lg:hidden">
-            <Link
-              to="/"
-              aria-label="Back to website"
-              className="p-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+      {/* Consistent site page-hero header */}
+      <section className="relative overflow-hidden bg-blue-950 text-white page-hero">
+        <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none mix-blend-screen transform -translate-y-1/2 translate-x-1/4" />
+        <div className="relative container-page max-w-7xl flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div>
+            <span className="block text-xs uppercase tracking-widest text-cyan-400 mb-3 font-bold">
+              {user?.clinicName || COMPANY_DETAILS.name}
+            </span>
+            <h1 className="text-3xl sm:text-5xl tracking-tighter font-medium leading-[1.1]">
+              Welcome back, {user?.name?.split(' ')[0] || 'Customer'}
+            </h1>
+            <p className="text-slate-400 text-sm sm:text-base mt-3">
+              Track your orders, quotations, invoices, service requests, and downloads in one place.
+            </p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              onClick={reload}
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-white text-xs font-semibold px-4 py-2.5 transition-colors cursor-pointer"
             >
-              <ExternalLink className="w-4 h-4" />
-            </Link>
+              <RefreshCw className="w-3.5 h-3.5" /> Refresh
+            </button>
             <button
               onClick={handleSignOut}
-              aria-label="Sign out"
-              className="p-2.5 rounded-lg text-red-400 hover:bg-red-950/30 transition-colors"
+              className="inline-flex items-center gap-2 rounded-full border border-red-400/30 bg-red-500/10 hover:bg-red-500/20 text-red-200 text-xs font-semibold px-4 py-2.5 transition-colors cursor-pointer"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-3.5 h-3.5" /> Sign out
             </button>
           </div>
         </div>
+      </section>
 
-        <button
-          onClick={() => setActiveTab('account')}
-          className="hidden lg:block w-full text-left p-3.5 bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 space-y-1 text-xs transition-colors"
-          title="Manage your account"
-        >
-          <div className="font-bold text-white flex items-center gap-1.5">
-            <User className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="truncate">{user?.name}</span>
-          </div>
-          <div className="text-slate-400 truncate">{user?.email}</div>
-          {user?.phone && <div className="text-cyan-300 font-mono text-[10px]">{user.phone}</div>}
-        </button>
-
+      {/* MAIN */}
+      <main className="container-page max-w-7xl py-10 sm:py-12 space-y-8">
+        {/* Horizontal navigation tabs matching site style */}
         <nav
           aria-label="Portal sections"
-          className="flex lg:block gap-2 lg:gap-0 lg:space-y-1 overflow-x-auto lg:overflow-visible -mx-4 px-4 lg:mx-0 lg:px-0 pb-1 lg:pb-0 text-sm font-semibold"
+          className="flex gap-2 overflow-x-auto pb-2 border-b border-slate-200 text-sm font-semibold"
         >
           {TABS.map((item) => {
             const Icon = item.icon;
@@ -118,19 +100,17 @@ export default function Portal() {
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`shrink-0 lg:w-full flex items-center gap-2.5 lg:justify-between px-3.5 py-2.5 rounded-xl transition-all whitespace-nowrap ${
+                className={`shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-full transition-all whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'bg-cyan-600 text-white font-bold shadow-md shadow-cyan-600/30'
-                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                    ? 'bg-blue-950 text-white font-semibold shadow-sm'
+                    : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-blue-950'
                 }`}
               >
-                <div className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
-                </div>
+                <Icon className={`w-4 h-4 ${active ? 'text-cyan-400' : 'text-slate-400'}`} />
+                <span>{item.label}</span>
                 {item.count !== undefined && (
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                    active ? 'bg-white text-cyan-700' : 'bg-white/10 text-slate-400'
+                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                    active ? 'bg-cyan-500 text-blue-950' : 'bg-white text-slate-600 border border-slate-200'
                   }`}>
                     {item.count}
                   </span>
@@ -140,41 +120,11 @@ export default function Portal() {
           })}
         </nav>
 
-        <div className="hidden lg:block pt-6 border-t border-white/10 space-y-1">
-          <Link to="/" className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
-            <ExternalLink className="w-4 h-4" />
-            <span>Back to website</span>
-          </Link>
-          <button
-            onClick={handleSignOut}
-            className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-red-400 hover:bg-red-950/30 rounded-lg transition-colors"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Sign out</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* MAIN */}
-      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-10 space-y-8 max-w-6xl">
-
         {loading && <LoadingBlock label="Loading your account…" />}
         {error && <ErrorBlock error={error} onRetry={reload} />}
 
         {!loading && !error && d && (
           <>
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-bold text-slate-900">Welcome back, {user?.name?.split(' ')[0]}</h1>
-                <p className="text-sm text-slate-500 mt-1">Everything Care Dent has on file for your clinic.</p>
-              </div>
-              <button
-                onClick={reload}
-                className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-cyan-700 transition-colors shrink-0"
-              >
-                <RefreshCw className="w-3.5 h-3.5" /> Refresh
-              </button>
-            </div>
 
             {/* Summary */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

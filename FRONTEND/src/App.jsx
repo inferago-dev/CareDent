@@ -67,7 +67,7 @@ function RouteFallback() {
 }
 
 /** Routes that render their own full-screen chrome (no navbar/footer/hero). */
-const BARE_ROUTES = ['/admin', '/login', '/portal', '/reset-password', '/auth/google'];
+const BARE_ROUTES = ['/admin', '/login', '/reset-password', '/auth/google'];
 
 function MainLayout() {
   const location = useLocation();

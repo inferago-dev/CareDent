@@ -61,7 +61,10 @@ async function request(path, { method = 'GET', body, headers = {}, signal, raw =
     for (const e of payload?.errors || []) {
       if (e.field) fieldErrors[e.field] = e.message;
     }
-    if (response.status === 401) clearToken();
+    if (response.status === 401) {
+      clearToken();
+      window.dispatchEvent(new Event('caredent:unauthorized'));
+    }
     throw new ApiError(payload?.message || `Request failed (${response.status})`, {
       status: response.status,
       fieldErrors,

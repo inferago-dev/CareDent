@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   User, ArrowRight, ArrowUpRight, Menu, X, ChevronDown, LogOut, LayoutDashboard,
+  ShoppingBag, FileText, FileDown, Wrench, Download, Mail,
 } from 'lucide-react';
 import useCatalogue from '../hooks/useCatalogue';
 import useMountedTransition from '../hooks/useMountedTransition';
@@ -280,17 +281,44 @@ export default function Navbar({ onOpenQuoteModal }) {
                         </div>
                       </div>
                       <div className="p-2">
-                        <Link
-                          to={isAdmin ? '/admin' : '/portal'}
-                          onClick={() => setAccountMenuOpen(false)}
-                          className={MENU_ITEM}
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <LayoutDashboard className="w-4 h-4" />
-                            {isAdmin ? 'Admin Dashboard' : 'My Account'}
-                          </span>
-                          <ArrowUpRight className={MENU_ARROW} />
-                        </Link>
+                        {isAdmin ? (
+                          <Link
+                            to="/admin"
+                            onClick={() => setAccountMenuOpen(false)}
+                            className={MENU_ITEM}
+                          >
+                            <span className="flex items-center gap-2.5">
+                              <LayoutDashboard className="w-4 h-4" />
+                              Admin Dashboard
+                            </span>
+                            <ArrowUpRight className={MENU_ARROW} />
+                          </Link>
+                        ) : (
+                          <>
+                            {[
+                              { to: '/portal?tab=orders', label: 'My Orders', Icon: ShoppingBag },
+                              { to: '/portal?tab=invoices', label: 'Invoices & Payments', Icon: FileDown },
+                              { to: '/portal?tab=quotations', label: 'Quotations', Icon: FileText },
+                              { to: '/portal?tab=service', label: 'Service Requests', Icon: Wrench },
+                              { to: '/portal?tab=messages', label: 'My Enquiries', Icon: Mail },
+                              { to: '/portal?tab=downloads', label: 'Downloads', Icon: Download },
+                              { to: '/portal?tab=account', label: 'Profile & Password', Icon: User },
+                            ].map(({ to, label, Icon }) => (
+                              <Link
+                                key={to}
+                                to={to}
+                                onClick={() => setAccountMenuOpen(false)}
+                                className={MENU_ITEM}
+                              >
+                                <span className="flex items-center gap-2.5">
+                                  <Icon className="w-4 h-4" />
+                                  {label}
+                                </span>
+                                <ArrowUpRight className={MENU_ARROW} />
+                              </Link>
+                            ))}
+                          </>
+                        )}
                         <button
                           onClick={handleSignOut}
                           className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"

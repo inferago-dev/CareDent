@@ -7,6 +7,13 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(Boolean(getToken()));
 
+  // Clear React user state whenever any API call gets a 401 and clears the token.
+  useEffect(() => {
+    const onUnauthorized = () => setUser(null);
+    window.addEventListener('caredent:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('caredent:unauthorized', onUnauthorized);
+  }, []);
+
   // Restore the session on first load if a token is already stored.
   useEffect(() => {
     // `loading` already starts false when there is no token, so there is
