@@ -40,15 +40,25 @@ export default function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-white/10">
 
           {/* Brand */}
-          <Reveal className="sm:col-span-2 lg:col-span-4 space-y-4" variant="left" x={30}>
-            <Link to="/" className="inline-flex items-center gap-3 shrink-0 bg-white rounded-2xl px-6 py-4 shadow-md">
-              <img
-                src="/CareDent_Logo.webp"
-                alt="CareDent - We care for your precious equipments"
-                className="h-24 sm:h-28 lg:h-32 w-auto object-contain"
-                loading="lazy"
-                decoding="async"
-              />
+          <Reveal className="sm:col-span-2 lg:col-span-4 space-y-5" variant="left" x={30}>
+            <Link to="/" className="inline-flex items-center gap-4 group shrink-0">
+              <span className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white p-2.5 shadow-lg shadow-black/20 ring-1 ring-white/20 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <img
+                  src="/CareDent_Logo.webp"
+                  alt="CareDent - We care for your precious equipments"
+                  className="w-full h-full object-contain"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </span>
+              <span className="space-y-0.5">
+                <span className="block text-2xl sm:text-3xl font-extrabold tracking-tight text-white group-hover:text-cyan-400 transition-colors">
+                  CareDent
+                </span>
+                <span className="block text-xs uppercase tracking-widest text-cyan-400 font-semibold">
+                  Chennai, Tamil Nadu
+                </span>
+              </span>
             </Link>
             <p className="text-slate-400 text-sm leading-relaxed max-w-sm tracking-tight">
               Dental equipment sales, installation, and technical support across Chennai, Tamil Nadu, led by
