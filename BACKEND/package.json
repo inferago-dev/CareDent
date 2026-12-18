@@ -11,7 +11,8 @@
     "seed": "node src/seed/seed.js",
     "seed:fresh": "node src/seed/seed.js --fresh",
     "purge:amc": "node src/seed/purge-amc.js",
-    "db:clean-keep-products": "node src/seed/clean-non-products.js"
+    "db:clean-keep-products": "node src/seed/clean-non-products.js",
+    "admin:sync": "node src/seed/sync-admin.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1124.0",
