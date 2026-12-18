@@ -149,9 +149,9 @@ export default function Contact() {
               <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
                 <div className="p-7 space-y-6">
                   {/* Header — Logo and CareDent brand lockup together */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-3">
-                      <img src="/CareDent_Logo.webp" alt="CareDent" className="h-16 sm:h-20 w-auto object-contain shrink-0" />
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-4">
+                      <img src="/CareDent_Logo.webp" alt="CareDent" className="h-24 sm:h-28 w-auto object-contain shrink-0" />
                       <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-blue-950">CareDent</h3>
                     </div>
                     <p className="text-xs text-slate-500 tracking-tight">Founded by Mr. Sivakumar · Chennai, Tamil Nadu</p>

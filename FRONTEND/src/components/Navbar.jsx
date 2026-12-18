@@ -110,13 +110,14 @@ export default function Navbar({ onOpenQuoteModal }) {
   /*
    * Navbar background strategy:
    *
-   * Deep slate-950 frosted bar with a crisp cyan accent border so the header
-   * clearly separates from the blue-950 hero, paired with a white-square logo
-   * badge on the left and a bold centered CareDent wordmark.
+   * Crisp light ice-frosted bar (slate-50 -> white -> cyan-50/70) that cleanly
+   * separates from the deep blue-950 hero, keeps the dark-blue/red CareDent
+   * logo naturally visible without a separate box, and provides high contrast
+   * across every page.
    */
   const headerBg = scrolled
-    ? 'bg-slate-950/95 backdrop-blur-xl border-b border-cyan-400/30 shadow-xl shadow-black/30'
-    : 'bg-slate-950/90 backdrop-blur-md border-b border-cyan-400/20 shadow-lg shadow-black/20';
+    ? 'bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-md shadow-slate-900/10'
+    : 'bg-gradient-to-r from-slate-50/95 via-white/95 to-cyan-50/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm';
 
   return (
     <>
@@ -127,32 +128,32 @@ export default function Navbar({ onOpenQuoteModal }) {
             from reaching the page behind them. */}
         <div aria-hidden="true" className={`absolute inset-0 -z-10 pointer-events-none transition-all duration-500 ${headerBg}`} />
         <div className="container-page max-w-7xl">
-          <div className="relative flex items-center justify-between py-2.5 lg:py-3 gap-4 lg:gap-6">
-            {/* Logo on the left inside a big white square badge, vertically centered */}
+          <div className="relative flex items-center justify-between py-2 sm:py-2.5 lg:py-3 gap-3 lg:gap-6">
+            {/* Logo on the left, large and crisp on the light header */}
             <Link
               to="/"
-              className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-white rounded-2xl p-2 sm:p-2.5 shadow-lg flex items-center justify-center shrink-0 transition-transform duration-300 hover:scale-[1.03]"
+              className="flex items-center shrink-0 py-0.5 transition-transform duration-300 hover:scale-[1.03]"
             >
               <img
                 src="/CareDent_Logo.webp"
                 alt="CareDent"
-                className="w-full h-full object-contain"
+                className="h-14 sm:h-16 lg:h-20 w-auto object-contain"
               />
             </Link>
 
             {/* Mobile & Tablet Centered CareDent Title */}
             <Link
               to="/"
-              className="lg:hidden absolute left-1/2 -translate-x-1/2 text-2xl sm:text-3xl font-extrabold tracking-tight text-white hover:text-cyan-400 transition-colors whitespace-nowrap"
+              className="lg:hidden absolute left-1/2 -translate-x-1/2 text-2xl sm:text-3xl font-extrabold tracking-tight text-blue-950 hover:text-cyan-700 transition-colors whitespace-nowrap"
             >
               CareDent
             </Link>
 
             {/* Desktop Center Column: Big Centered CareDent + Nav Links */}
-            <div className="hidden lg:flex flex-col items-center justify-center flex-1 min-w-0 gap-2">
+            <div className="hidden lg:flex flex-col items-center justify-center flex-1 min-w-0 gap-1.5">
               <Link
                 to="/"
-                className="text-3xl xl:text-4xl font-extrabold tracking-tight leading-none text-white hover:text-cyan-400 transition-colors whitespace-nowrap"
+                className="text-3xl xl:text-4xl font-extrabold tracking-tight leading-none text-blue-950 hover:text-cyan-700 transition-colors whitespace-nowrap"
               >
                 CareDent
               </Link>
@@ -171,7 +172,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                     >
                       <button
                         onClick={() => navigate('/products')}
-                        className={`flex items-center gap-1 text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap transition-colors ${active ? 'text-cyan-400 font-semibold' : 'text-white/90 group-hover:text-cyan-400'
+                        className={`flex items-center gap-1 text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap transition-colors ${active ? 'text-cyan-700 font-semibold' : 'text-slate-800 group-hover:text-cyan-700'
                           }`}
                       >
                         {link.name}
@@ -239,7 +240,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                   <Link
                     key={link.name}
                     to={link.path}
-                    className={`text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap shrink-0 transition-colors ${active ? 'text-cyan-400 font-semibold' : 'text-white/90 hover:text-cyan-400'
+                    className={`text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap shrink-0 transition-colors ${active ? 'text-cyan-700 font-semibold' : 'text-slate-800 hover:text-cyan-700'
                       }`}
                   >
                     {link.name}
@@ -258,9 +259,9 @@ export default function Navbar({ onOpenQuoteModal }) {
                     onClick={() => setAccountMenuOpen((v) => !v)}
                     aria-expanded={accountMenuOpen}
                     aria-haspopup="menu"
-                    className="flex items-center gap-2 text-sm font-medium text-white/90 hover:text-cyan-400 transition-colors"
+                    className="flex items-center gap-2 text-sm font-medium text-slate-800 hover:text-cyan-700 transition-colors"
                   >
-                    <span className="w-7 h-7 rounded-full bg-cyan-500 text-blue-950 flex items-center justify-center text-[11px] font-bold shrink-0">
+                    <span className="w-7 h-7 rounded-full bg-blue-950 text-white flex items-center justify-center text-[11px] font-bold shrink-0">
                       {initials(user?.name)}
                     </span>
                     <span className="max-w-[110px] truncate">{user?.name?.split(' ')[0] || 'Account'}</span>
@@ -304,14 +305,14 @@ export default function Navbar({ onOpenQuoteModal }) {
               ) : (
                 <Link
                   to="/login"
-                  className="flex items-center gap-1.5 text-sm font-medium text-white/90 hover:text-cyan-400 transition-colors"
+                  className="flex items-center gap-1.5 text-sm font-medium text-slate-800 hover:text-cyan-700 transition-colors"
                 >
                   <User className="w-4 h-4" />
                   <span>Login</span>
                 </Link>
               )}
 
-              <div className="w-px h-5 bg-white/20" />
+              <div className="w-px h-5 bg-slate-200" />
 
               <button
                 onClick={() => onOpenQuoteModal && onOpenQuoteModal()}
@@ -326,7 +327,7 @@ export default function Navbar({ onOpenQuoteModal }) {
             <div className="flex lg:hidden items-center gap-1 ml-auto">
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 text-white hover:text-cyan-400 transition-transform duration-200"
+                className="p-2 text-slate-800 hover:text-cyan-700 transition-transform duration-200"
                 style={{ transform: mobileMenuOpen ? 'rotate(90deg)' : 'rotate(0deg)' }}
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={mobileMenuOpen}
