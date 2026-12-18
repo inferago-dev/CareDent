@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Package, ShoppingCart, Users, FileText, Wrench,
-  CreditCard, Globe, Boxes, Mail, ShieldCheck, LogOut, ExternalLink, Bell,
+  CreditCard, Globe, Boxes, Mail, ShieldCheck, LogOut, ExternalLink, Bell, Images,
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
@@ -20,6 +20,7 @@ import Invoices from './admin/invoices';
 import Customers from './admin/customers';
 import Messages from './admin/messages';
 import Documents from './admin/documents';
+import GalleryManager from './admin/gallery';
 
 const MENU = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -31,6 +32,7 @@ const MENU = [
   { id: 'invoices', label: 'Invoices & Payments', icon: CreditCard },
   { id: 'customers', label: 'Customers & Clinics', icon: Users },
   { id: 'messages', label: 'Website Enquiries', icon: Mail },
+  { id: 'gallery', label: 'Gallery Photos', icon: Images },
   { id: 'documents', label: 'Documents', icon: Globe },
 ];
 
@@ -235,6 +237,7 @@ export default function Admin() {
         {tab === 'invoices' && <Invoices notify={notify} />}
         {tab === 'customers' && <Customers notify={notify} />}
         {tab === 'messages' && <Messages notify={notify} />}
+        {tab === 'gallery' && <GalleryManager notify={notify} />}
         {tab === 'documents' && <Documents notify={notify} />}
       </main>
 

@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { assetUrl } from '../lib/api';
+import { assetUrl, catalogApi } from '../lib/api';
+import useFetch from '../hooks/useFetch';
 import { X, ChevronLeft, ChevronRight, ArrowUpRight, ImageOff, Maximize2 } from 'lucide-react';
 import { GALLERY_ITEMS } from '../data/gallery';
 import { COMPANY_DETAILS } from '../data/products';
@@ -21,9 +22,18 @@ const ALL = 'All';
  */
 function useGalleryItems() {
   const { chairs, equipment, live } = useCatalogue();
+  const { data: uploaded } = useFetch((signal) => catalogApi.gallery({ signal }), []);
 
   return useMemo(() => {
-    const items = [...GALLERY_ITEMS];
+    const custom = (uploaded?.data || []).map((g) => ({
+      id: `uploaded-${g._id}`,
+      src: g.imageUrl,
+      title: g.title,
+      caption: g.caption || g.category,
+      category: g.category || 'Clinic Installations',
+    }));
+
+    const items = [...custom, ...GALLERY_ITEMS];
     if (!live) return items;
 
     const seen = new Set(items.map((item) => item.src));
@@ -43,7 +53,7 @@ function useGalleryItems() {
       });
     }
     return items;
-  }, [chairs, equipment, live]);
+  }, [chairs, equipment, live, uploaded]);
 }
 
 function Lightbox({ items, index, onClose, onStep }) {

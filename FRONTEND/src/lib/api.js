@@ -126,6 +126,7 @@ export const catalogApi = {
   get: (slug, opts) => api.get(`/products/${slug}`, opts),
   categories: (opts) => api.get('/products/categories', opts),
   services: (opts) => api.get('/services', opts),
+  gallery: (opts) => api.get('/gallery', opts),
 };
 
 export const publicApi = {
@@ -193,6 +194,10 @@ export const adminApi = {
   documents: (opts) => api.get('/admin/documents', opts),
   uploadDocument: (formData) => api.post('/admin/documents', formData),
   deleteDocument: (id) => api.del(`/admin/documents/${id}`),
+
+  gallery: (opts) => api.get('/admin/gallery', opts),
+  uploadGallery: (formData) => api.post('/admin/gallery', formData),
+  deleteGallery: (id) => api.del(`/admin/gallery/${id}`),
 
   upsertService: (data) => api.put('/admin/services', data),
 };

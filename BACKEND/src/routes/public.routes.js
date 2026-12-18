@@ -6,6 +6,7 @@ import * as ticket from '../controllers/ticket.controller.js';
 import * as order from '../controllers/order.controller.js';
 import * as service from '../controllers/service.controller.js';
 import * as document from '../controllers/document.controller.js';
+import * as gallery from '../controllers/gallery.controller.js';
 import { optionalAuth } from '../middleware/auth.js';
 import validate from '../middleware/validate.js';
 import { upload } from '../middleware/upload.js';
@@ -40,6 +41,7 @@ const trackLimiter = rateLimit({
 
 router.get('/services', service.listServices);
 router.get('/documents', document.publicDocuments);
+router.get('/gallery', gallery.publicGallery);
 
 router.post('/quotations', formLimiter, optionalAuth, validate({ body: quotationSchema }), quotation.createQuotation);
 router.get('/quotations/track/:reference', trackLimiter, validate({ params: referenceParamSchema }), quotation.trackQuotation);

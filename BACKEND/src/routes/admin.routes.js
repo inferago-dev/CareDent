@@ -12,6 +12,7 @@ import * as contact from '../controllers/contact.controller.js';
 import * as document from '../controllers/document.controller.js';
 import * as service from '../controllers/service.controller.js';
 import * as inventory from '../controllers/inventory.controller.js';
+import * as gallery from '../controllers/gallery.controller.js';
 import {
   productSchema, productUpdateSchema, quotationUpdateSchema, orderSchema,
   orderUpdateSchema, ticketUpdateSchema, invoiceSchema, invoicePaymentSchema,
@@ -79,6 +80,11 @@ router.delete('/messages/:id', withId, contact.adminDeleteMessage);
 router.get('/documents', document.adminListDocuments);
 router.post('/documents', upload.single('file'), document.adminUploadDocument);
 router.delete('/documents/:id', withId, document.adminDeleteDocument);
+
+/* gallery */
+router.get('/gallery', gallery.adminListGallery);
+router.post('/gallery', upload.single('image'), gallery.adminUploadGallery);
+router.delete('/gallery/:id', withId, gallery.adminDeleteGallery);
 
 /* services / content */
 router.put('/services', validate({ body: serviceUpsertSchema }), service.adminUpsertService);
