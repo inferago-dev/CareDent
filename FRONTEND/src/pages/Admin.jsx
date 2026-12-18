@@ -96,17 +96,17 @@ export default function Admin() {
         the first row of data. Below lg the menu is one horizontally scrolling
         strip; the vertical sidebar returns at lg.
       */}
-      <aside className="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 shrink-0 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto p-4 lg:p-6 space-y-4 lg:space-y-7">
+      <aside className="w-full lg:w-72 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 shrink-0 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto p-4 lg:p-6 space-y-5 lg:space-y-7">
         <div className="flex items-center justify-between gap-3">
-          <Link to="/" className="flex items-center gap-3 min-w-0">
+          <Link to="/" className="flex items-center gap-3.5 min-w-0">
             <img
               src="/CareDent_Logo.webp"
               alt="CareDent"
-              className="h-10 w-auto object-contain shrink-0"
+              className="h-14 sm:h-16 w-auto object-contain shrink-0"
             />
             <div className="min-w-0">
-              <h3 className="font-semibold text-base tracking-tight text-blue-950 leading-tight">CareDent Admin</h3>
-              <span className="text-[11px] text-cyan-700 font-semibold truncate block">{user?.name}</span>
+              <h3 className="font-bold text-lg sm:text-xl tracking-tight text-blue-950 leading-tight">CareDent Admin</h3>
+              <span className="text-xs text-cyan-700 font-semibold truncate block mt-0.5">{user?.name}</span>
             </div>
           </Link>
 
@@ -130,7 +130,7 @@ export default function Admin() {
 
         <nav
           aria-label="Admin sections"
-          className="flex lg:block gap-2 lg:gap-0 lg:space-y-1 overflow-x-auto lg:overflow-visible -mx-4 px-4 lg:mx-0 lg:px-0 pb-1 lg:pb-0 text-xs font-semibold"
+          className="flex lg:block gap-2 lg:gap-0 lg:space-y-1.5 overflow-x-auto lg:overflow-visible -mx-4 px-4 lg:mx-0 lg:px-0 pb-1 lg:pb-0 text-sm font-medium"
         >
           {MENU.map((item) => {
             const Icon = item.icon;
@@ -141,18 +141,18 @@ export default function Admin() {
                 key={item.id}
                 onClick={() => setTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`group shrink-0 lg:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl transition-all text-left whitespace-nowrap cursor-pointer ${
+                className={`group shrink-0 lg:w-full flex items-center justify-between gap-2.5 px-4 py-3 rounded-xl transition-all text-left whitespace-nowrap cursor-pointer ${
                   isActive
                     ? 'bg-blue-950 text-white font-semibold shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-blue-950'
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 shrink-0 transition-colors ${isActive ? 'text-cyan-300' : 'text-slate-400 group-hover:text-cyan-600'}`} />
+                  <Icon className={`w-5 h-5 shrink-0 transition-colors ${isActive ? 'text-cyan-300' : 'text-slate-400 group-hover:text-cyan-600'}`} />
                   <span>{item.label}</span>
                 </span>
                 {badge > 0 && (
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                     isActive ? 'bg-cyan-500 text-blue-950' : 'bg-cyan-50 text-cyan-700 border border-cyan-200'
                   }`}>
                     {badge}
@@ -163,12 +163,12 @@ export default function Admin() {
           })}
         </nav>
 
-        <div className="hidden lg:block pt-4 border-t border-slate-200 space-y-1">
-          <Link to="/" className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-600 hover:text-cyan-700 hover:bg-slate-50 rounded-xl transition-colors">
+        <div className="hidden lg:block pt-4 border-t border-slate-200 space-y-1.5">
+          <Link to="/" className="flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:text-cyan-700 hover:bg-slate-50 rounded-xl transition-colors">
             <ExternalLink className="w-4 h-4" />
             <span>Back to website</span>
           </Link>
-          <button onClick={handleSignOut} className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer">
+          <button onClick={handleSignOut} className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer">
             <LogOut className="w-4 h-4" />
             <span>Sign out</span>
           </button>
@@ -179,10 +179,10 @@ export default function Admin() {
       <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-10 space-y-8 max-w-7xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
           <div>
-            <span className="inline-flex items-center text-[11px] font-bold text-cyan-700 uppercase tracking-widest bg-cyan-50 px-3 py-1 rounded-full border border-cyan-200">
+            <span className="inline-flex items-center text-xs font-bold text-cyan-700 uppercase tracking-widest bg-cyan-50 px-3.5 py-1 rounded-full border border-cyan-200">
               Admin control panel
             </span>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-blue-950 mt-2.5">{active?.label}</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-blue-950 mt-2.5">{active?.label}</h1>
           </div>
           <div className="flex items-center gap-3">
             <div className="relative">
@@ -221,9 +221,9 @@ export default function Admin() {
                 </div>
               )}
             </div>
-            <div className="hidden sm:flex items-center gap-2 text-xs text-slate-600 bg-white border border-slate-200 px-3.5 py-2 rounded-full shadow-xs">
+            <div className="hidden sm:flex items-center gap-2 text-sm text-slate-600 bg-white border border-slate-200 px-4 py-2 rounded-full shadow-xs">
               <ShieldCheck className="w-4 h-4 text-cyan-600" />
-              <span>Signed in as <strong className="font-medium text-slate-900">{user?.email}</strong></span>
+              <span>Signed in as <strong className="font-semibold text-slate-900">{user?.email}</strong></span>
             </div>
           </div>
         </div>

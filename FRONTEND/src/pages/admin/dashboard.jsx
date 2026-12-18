@@ -78,13 +78,13 @@ function Dashboard({ onJump, onRefreshStats, notify }) {
               className="group text-left bg-white border border-slate-200 hover:border-cyan-300 hover:shadow-md hover:shadow-cyan-900/5 rounded-2xl p-5 transition-all duration-200 cursor-pointer"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">{c.label}</span>
-                <span className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 group-hover:bg-cyan-50 group-hover:border-cyan-200 group-hover:text-cyan-700 transition-colors shrink-0">
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">{c.label}</span>
+                <span className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 group-hover:bg-cyan-50 group-hover:border-cyan-200 group-hover:text-cyan-700 transition-colors shrink-0">
                   <Icon className="w-4 h-4" />
                 </span>
               </div>
-              <div className={`${c.small ? 'text-lg' : 'text-2xl'} font-bold ${c.tone || 'text-blue-950'} mt-2`}>{c.value}</div>
-              {c.sub && <div className="text-[11px] text-slate-500 mt-0.5">{c.sub}</div>}
+              <div className={`${c.small ? 'text-xl' : 'text-3xl'} font-bold ${c.tone || 'text-blue-950'} mt-2.5`}>{c.value}</div>
+              {c.sub && <div className="text-xs text-slate-500 mt-0.5">{c.sub}</div>}
             </button>
           );
         })}
