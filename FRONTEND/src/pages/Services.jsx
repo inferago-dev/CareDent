@@ -34,7 +34,15 @@ export default function Services() {
   // Services are editable from the admin content manager; fall back to the
   // bundled list if the API is unreachable so the page is never empty.
   const { data, loading } = useFetch((signal) => catalogApi.services({ signal }), []);
-  const services = data?.data?.length ? data.data : SERVICES_LIST;
+  const apiServices = (data?.data || []).filter(
+    (s) => (s.key || s.id)?.toLowerCase() !== 'amc' && !/\bamc\b|annual maintenance/i.test(s.title || '')
+  );
+  // Keep 6 clean cards: start with active API services (excluding retired AMC),
+  // then fill any missing slots from SERVICES_LIST.
+  const seenKeys = new Set(apiServices.map((s) => s.key || s.id));
+  const services = apiServices.length
+    ? [...apiServices, ...SERVICES_LIST.filter((s) => !seenKeys.has(s.id))].slice(0, 6)
+    : SERVICES_LIST;
 
   return (
     <div className="min-h-screen bg-white text-slate-800">
@@ -63,8 +71,8 @@ export default function Services() {
           </Reveal>
           <Reveal delay={100}>
             <p className="text-slate-400 text-base leading-relaxed max-w-2xl mx-auto mt-6">
-              From the first site survey to the call you make three years later — certified engineers,
-              stocked spares, and a founder who still answers technical calls himself.
+              From the first site survey to the call you make three years later — certified engineers
+              across Chennai &amp; Tamil Nadu, stocked spares, and a founder who still answers technical calls himself.
             </p>
           </Reveal>
         </div>

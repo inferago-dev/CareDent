@@ -3,7 +3,7 @@ import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 
 export const listServices = asyncHandler(async (_req, res) => {
-  const services = await Service.find({ isActive: true }).sort({ sortOrder: 1 }).lean();
+  const services = await Service.find({ isActive: true, key: { $ne: 'amc' } }).sort({ sortOrder: 1 }).lean();
   res.json({ success: true, data: services });
 });
 

@@ -129,7 +129,7 @@ export default function Contact() {
           </Reveal>
           <Reveal delay={100}>
             <p className="text-slate-400 text-base leading-relaxed max-w-xl mx-auto mt-6">
-              Reach out to Mr. Sivakumar and our team in Mugalivakkam, Chennai.
+              Reach out to Mr. Sivakumar and our team in Mugalivakkam, Chennai, Tamil Nadu.
               We typically respond within a few hours.
             </p>
           </Reveal>
@@ -148,13 +148,13 @@ export default function Contact() {
             <Reveal variant="left" x={30}>
               <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
                 <div className="p-7 space-y-6">
-                  {/* Header */}
-                  <div className="flex items-center gap-4">
-                    <img src="/CareDent_Logo.webp" alt="CareDent" className="h-16 sm:h-20 w-auto object-contain shrink-0" />
-                    <div>
-                      <h3 className="text-lg font-semibold tracking-tight text-slate-900">Care Dent</h3>
-                      <p className="text-xs text-slate-500 tracking-tight">Founded by Mr. Sivakumar</p>
+                  {/* Header — Logo and CareDent brand lockup together */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-3">
+                      <img src="/CareDent_Logo.webp" alt="CareDent" className="h-16 sm:h-20 w-auto object-contain shrink-0" />
+                      <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-blue-950">CareDent</h3>
                     </div>
+                    <p className="text-xs text-slate-500 tracking-tight">Founded by Mr. Sivakumar · Chennai, Tamil Nadu</p>
                   </div>
 
                   {/* Contact items */}

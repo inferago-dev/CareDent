@@ -126,37 +126,32 @@ export default function Navbar({ onOpenQuoteModal }) {
             from reaching the page behind them. */}
         <div aria-hidden="true" className={`absolute inset-0 -z-10 pointer-events-none transition-all duration-500 ${headerBg}`} />
         <div className="container-page max-w-7xl">
-          {/* Desktop Centered Logo + CareDent Brand Header */}
-          <div className="hidden lg:flex items-center justify-center pt-3 pb-1">
+          {/* Desktop Centered Brand Title above navbar */}
+          <div className="hidden lg:flex items-center justify-center pt-4 pb-1">
             <Link
               to="/"
-              className="flex items-center gap-3.5 group"
+              className="text-2xl xl:text-3xl font-extrabold tracking-tight leading-none text-blue-950 hover:text-cyan-700 transition-colors whitespace-nowrap"
             >
-              <img
-                src="/CareDent_Logo.webp"
-                alt="CareDent"
-                className="h-14 xl:h-16 w-auto object-contain"
-              />
-              <span className="text-3xl xl:text-4xl font-extrabold tracking-tight leading-none text-blue-950 group-hover:text-cyan-700 transition-colors whitespace-nowrap">
-                CareDent
-              </span>
+              CareDent
             </Link>
           </div>
 
-          <div className="relative flex items-center justify-between h-20 sm:h-24 lg:h-14 gap-4">
-            {/* Mobile & Tablet Centered Logo + CareDent */}
-            <Link
-              to="/"
-              className="lg:hidden absolute left-1/2 -translate-x-1/2 flex items-center gap-2.5 py-1"
-            >
+          <div className="relative flex items-center justify-between h-24 lg:h-[88px] gap-4">
+            {/* Logo in original left position, enlarged for clear visibility */}
+            <Link to="/" className="flex items-center shrink-0 py-1">
               <img
                 src="/CareDent_Logo.webp"
                 alt="CareDent"
-                className="h-12 sm:h-14 w-auto object-contain"
+                className="h-16 sm:h-20 lg:h-20 xl:h-24 w-auto object-contain"
               />
-              <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-blue-950 whitespace-nowrap">
-                CareDent
-              </span>
+            </Link>
+
+            {/* Mobile & Tablet Centered Title */}
+            <Link
+              to="/"
+              className="lg:hidden absolute left-1/2 -translate-x-1/2 text-2xl sm:text-3xl font-extrabold tracking-tight text-blue-950 whitespace-nowrap"
+            >
+              CareDent
             </Link>
 
             {/* Desktop Navigation Links */}
@@ -167,7 +162,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                   return (
                     <div
                       key={link.name}
-                      className="relative h-20 sm:h-24 lg:h-14 flex items-center group shrink-0"
+                      className="relative h-24 lg:h-[88px] flex items-center group shrink-0"
                       onMouseEnter={() => setMegaMenuOpen(true)}
                       onMouseLeave={() => setMegaMenuOpen(false)}
                     >
@@ -186,7 +181,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                       {/* Products Mega-Menu — unified light glass panel */}
                       {shouldRenderMegaMenu && (
                         <div
-                          className={`absolute top-20 sm:top-24 lg:top-14 left-1/2 -translate-x-1/2 w-[560px] backdrop-blur-2xl bg-white/95 border border-slate-200 shadow-xl rounded-2xl overflow-hidden ${megaMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
+                          className={`absolute top-24 lg:top-[88px] left-1/2 -translate-x-1/2 w-[560px] backdrop-blur-2xl bg-white/95 border border-slate-200 shadow-xl rounded-2xl overflow-hidden ${megaMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
                         >
                           <div className="grid grid-cols-2 divide-x divide-slate-200">
                             {/* Popular Models */}

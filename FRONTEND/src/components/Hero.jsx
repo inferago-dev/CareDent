@@ -74,7 +74,7 @@ export default function Hero({ onOpenQuoteModal }) {
           {/* Left Content */}
           <div className="lg:col-span-7 space-y-6">
             <span style={heroEnter.label} className="block text-xs uppercase tracking-widest text-slate-400">
-              Dental Equipment &amp; Clinical Solutions
+              Dental Equipment &amp; Clinical Solutions · Chennai, Tamil Nadu
             </span>
 
             <h1 style={heroEnter.h1} className="text-4xl sm:text-5xl lg:text-6xl tracking-tighter font-medium">

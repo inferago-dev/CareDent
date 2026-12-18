@@ -41,17 +41,17 @@ export default function Footer() {
 
           {/* Brand */}
           <Reveal className="sm:col-span-2 lg:col-span-4 space-y-4" variant="left" x={30}>
-            <Link to="/" className="inline-flex items-center gap-3 shrink-0 bg-white rounded-2xl px-5 py-3 shadow-md">
+            <Link to="/" className="inline-flex items-center gap-3 shrink-0 bg-white rounded-2xl px-6 py-4 shadow-md">
               <img
                 src="/CareDent_Logo.webp"
                 alt="CareDent - We care for your precious equipments"
-                className="h-20 sm:h-24 w-auto object-contain"
+                className="h-24 sm:h-28 lg:h-32 w-auto object-contain"
                 loading="lazy"
                 decoding="async"
               />
             </Link>
             <p className="text-slate-400 text-sm leading-relaxed max-w-sm tracking-tight">
-              Dental equipment sales, installation, and technical support led by
+              Dental equipment sales, installation, and technical support across Chennai, Tamil Nadu, led by
               Mr. Sivakumar, {COMPANY_DETAILS.experienceYears} years in the industry.
             </p>
 
