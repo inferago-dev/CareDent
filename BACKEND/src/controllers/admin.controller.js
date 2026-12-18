@@ -9,7 +9,6 @@ import Document from '../models/Document.js';
 import AuthToken from '../models/AuthToken.js';
 import Counter from '../models/Counter.js';
 import Service from '../models/Service.js';
-import { LOW_STOCK_EXPR } from './inventory.controller.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { parsePaging, pageMeta } from '../utils/pagination.js';
@@ -20,13 +19,15 @@ export const dashboard = asyncHandler(async (_req, res) => {
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
   const [
-    customers, products, ordersTotal, ordersOpen,
+    customers, activeProducts, ordersTotal, ordersOpen,
     quotesNew, ticketsOpen, messagesNew,
     revenueAgg, recentOrders, recentQuotes, recentTickets, monthlyAgg,
-    lowStockItems, outOfStockCount,
   ] = await Promise.all([
     User.countDocuments({ role: 'customer', isActive: true }),
-    Product.countDocuments({ isActive: true }),
+    Product.find({ isActive: true })
+      .sort({ stock: 1 })
+      .select('name slug stock lowStockThreshold reorderQuantity')
+      .lean(),
     Order.countDocuments(),
     Order.countDocuments({ status: { $in: OPEN_ORDER_STATUSES } }),
     Quotation.countDocuments({ status: 'New' }),
@@ -41,16 +42,19 @@ export const dashboard = asyncHandler(async (_req, res) => {
     ServiceTicket.find({ status: { $in: OPEN_TICKET_STATUSES } }).sort({ createdAt: -1 }).limit(5)
       .select('reference clinicName equipment issue priority status assignedEngineer').lean(),
     Order.aggregate([
-      { $match: { createdAt: { $gte: thirtyDaysAgo } } },
+      { $match: { createdAt: { $type: 'date', $gte: thirtyDaysAgo } } },
       { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, count: { $sum: 1 }, value: { $sum: '$totalAmount' } } },
       { $sort: { _id: 1 } },
     ]),
-    Product.find({ isActive: true, stock: { $gt: 0 }, ...LOW_STOCK_EXPR })
-      .sort({ stock: 1 }).limit(8)
-      .select('name slug stock lowStockThreshold reorderQuantity').lean(),
-    Product.countDocuments({ isActive: true, stock: { $gt: 0 }, ...LOW_STOCK_EXPR }),
-    Product.countDocuments({ isActive: true, stock: { $lte: 0 } }),
   ]);
+
+  const products = activeProducts.length;
+  const lowStockAll = activeProducts.filter(
+    (p) => (p.stock || 0) > 0 && (p.stock || 0) <= (p.lowStockThreshold ?? 2)
+  );
+  const lowStockCount = lowStockAll.length;
+  const lowStockItems = lowStockAll.slice(0, 8);
+  const outOfStockCount = activeProducts.filter((p) => (p.stock || 0) <= 0).length;
 
   res.json({
     success: true,
