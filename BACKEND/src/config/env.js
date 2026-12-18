@@ -29,7 +29,7 @@ export const env = {
     // SMTP account is allowed to send as - Gmail, for one, rewrites From to
     // the authenticated account unless the address is a verified alias.
     from: process.env.MAIL_FROM || 'Care Dent <no-reply@caredent.net>',
-    notifyTo: process.env.NOTIFY_EMAIL || '',
+    notifyTo: process.env.NOTIFY_EMAIL || process.env.ADMIN_EMAIL || 'caredent73@gmail.com',
   },
   maxUploadMb: Number(process.env.MAX_UPLOAD_MB || 10),
   /**

@@ -20,7 +20,10 @@ if (enabled) {
  */
 export async function sendMail({ to, subject, html, text, replyTo }) {
   const recipient = to || env.smtp.notifyTo;
-  if (!recipient) return { sent: false, reason: 'no-recipient' };
+  if (!recipient) {
+    console.warn(`[mail:skipped] no recipient for subject="${subject}"`);
+    return { sent: false, reason: 'no-recipient' };
+  }
 
   if (!enabled) {
     console.log(`[mail:skipped] to=${recipient} subject="${subject}"`);
@@ -36,6 +39,7 @@ export async function sendMail({ to, subject, html, text, replyTo }) {
       html,
       replyTo,
     });
+    console.log(`[mail:sent] to=${recipient} subject="${subject}" id=${info.messageId}`);
     return { sent: true, messageId: info.messageId };
   } catch (err) {
     console.error(`[mail:error] ${err.message}`);
