@@ -110,12 +110,13 @@ export default function Navbar({ onOpenQuoteModal }) {
   /*
    * Navbar background strategy:
    *
-   * Original deep blue-950 frosted bar with crisp white links, centered CareDent
-   * wordmark, and the logo framed in a white square badge on the left.
+   * Deep slate-950 frosted bar with a crisp cyan accent border so the header
+   * clearly separates from the blue-950 hero, paired with a white-square logo
+   * badge on the left and a bold centered CareDent wordmark.
    */
   const headerBg = scrolled
-    ? 'bg-blue-950/95 backdrop-blur-xl border-b border-white/10 shadow-lg shadow-blue-950/25'
-    : 'bg-blue-950/90 backdrop-blur-md border-b border-white/10';
+    ? 'bg-slate-950/95 backdrop-blur-xl border-b border-cyan-400/30 shadow-xl shadow-black/30'
+    : 'bg-slate-950/90 backdrop-blur-md border-b border-cyan-400/20 shadow-lg shadow-black/20';
 
   return (
     <>
@@ -126,26 +127,16 @@ export default function Navbar({ onOpenQuoteModal }) {
             from reaching the page behind them. */}
         <div aria-hidden="true" className={`absolute inset-0 -z-10 pointer-events-none transition-all duration-500 ${headerBg}`} />
         <div className="container-page max-w-7xl">
-          {/* Desktop Centered CareDent Brand Title */}
-          <div className="hidden lg:flex items-center justify-center pt-3.5 pb-1">
+          <div className="relative flex items-center justify-between py-2.5 lg:py-3 gap-4 lg:gap-6">
+            {/* Logo on the left inside a big white square badge, vertically centered */}
             <Link
               to="/"
-              className="text-3xl xl:text-4xl font-extrabold tracking-tight leading-none text-white hover:text-cyan-400 transition-colors whitespace-nowrap"
-            >
-              CareDent
-            </Link>
-          </div>
-
-          <div className="relative flex items-center justify-between h-20 sm:h-24 lg:h-20 gap-4">
-            {/* Logo only on the left inside a white square badge (matching footer) */}
-            <Link
-              to="/"
-              className="flex items-center justify-center shrink-0 bg-white rounded-2xl p-2 sm:p-2.5 shadow-md"
+              className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-white rounded-2xl p-2 sm:p-2.5 shadow-lg flex items-center justify-center shrink-0 transition-transform duration-300 hover:scale-[1.03]"
             >
               <img
                 src="/CareDent_Logo.webp"
                 alt="CareDent"
-                className="h-12 sm:h-14 lg:h-14 w-auto object-contain"
+                className="w-full h-full object-contain"
               />
             </Link>
 
@@ -157,15 +148,24 @@ export default function Navbar({ onOpenQuoteModal }) {
               CareDent
             </Link>
 
-            {/* Desktop Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-4 xl:gap-7">
+            {/* Desktop Center Column: Big Centered CareDent + Nav Links */}
+            <div className="hidden lg:flex flex-col items-center justify-center flex-1 min-w-0 gap-2">
+              <Link
+                to="/"
+                className="text-3xl xl:text-4xl font-extrabold tracking-tight leading-none text-white hover:text-cyan-400 transition-colors whitespace-nowrap"
+              >
+                CareDent
+              </Link>
+
+              {/* Desktop Navigation Links */}
+              <nav className="flex items-center gap-4 xl:gap-7">
               {navLinks.map((link) => {
                 const active = isLinkActive(link.path);
                 if (link.hasDropdown) {
                   return (
                     <div
                       key={link.name}
-                      className="relative h-20 flex items-center group shrink-0"
+                      className="relative h-10 flex items-center group shrink-0"
                       onMouseEnter={() => setMegaMenuOpen(true)}
                       onMouseLeave={() => setMegaMenuOpen(false)}
                     >
@@ -184,7 +184,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                       {/* Products Mega-Menu — unified light glass panel */}
                       {shouldRenderMegaMenu && (
                         <div
-                          className={`absolute top-20 left-1/2 -translate-x-1/2 w-[560px] backdrop-blur-2xl bg-white/95 border border-slate-200 shadow-xl rounded-2xl overflow-hidden ${megaMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
+                          className={`absolute top-10 left-1/2 -translate-x-1/2 w-[560px] backdrop-blur-2xl bg-white/95 border border-slate-200 shadow-xl rounded-2xl overflow-hidden ${megaMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
                         >
                           <div className="grid grid-cols-2 divide-x divide-slate-200">
                             {/* Popular Models */}
@@ -246,7 +246,8 @@ export default function Navbar({ onOpenQuoteModal }) {
                   </Link>
                 );
               })}
-            </nav>
+              </nav>
+            </div>
 
             {/* Header Right Actions */}
             <div className="hidden lg:flex items-center gap-3.5 xl:gap-5 shrink-0">
