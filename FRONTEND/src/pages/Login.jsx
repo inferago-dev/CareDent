@@ -246,17 +246,27 @@ export default function Login() {
       </aside>
 
       {/* ── FORM PANEL ──────────────────────────────────────── */}
-      <main className="lg:ml-[50%] min-h-screen flex items-center justify-center px-5 py-12 sm:px-8">
-        <div className="w-full max-w-md space-y-7">
+      <main className="lg:ml-[50%] min-h-dvh flex items-center justify-center px-5 py-8 sm:py-12 sm:px-8">
+        <div className="w-full max-w-md space-y-6 sm:space-y-7">
 
-          <Reveal className="space-y-6">
-            <Link to="/" className="inline-block">
-              <img
-                src="/CareDent_Logo.webp"
-                alt="CareDent"
-                className="h-14 w-auto object-contain"
-              />
-            </Link>
+          <Reveal className="space-y-5 sm:space-y-6">
+            <div className="flex items-center justify-between gap-4">
+              <Link to="/" className="inline-flex items-center gap-2.5">
+                <img
+                  src="/CareDent_Logo.webp"
+                  alt="CareDent"
+                  className="h-14 sm:h-16 w-auto object-contain"
+                />
+                <span className="text-xl font-extrabold tracking-tight text-blue-950 lg:hidden">CareDent</span>
+              </Link>
+              <Link
+                to="/"
+                className="lg:hidden inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-cyan-700 transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Home</span>
+              </Link>
+            </div>
             <div className="space-y-2">
               <h2 className="text-3xl sm:text-4xl tracking-tighter font-medium text-blue-950 leading-[1.1]">
                 {MODE_COPY[mode].heading}

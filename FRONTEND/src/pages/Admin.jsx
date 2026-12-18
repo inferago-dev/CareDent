@@ -200,7 +200,7 @@ export default function Admin() {
                 )}
               </button>
               {alertsOpen && (
-                <div className="absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 z-40 space-y-1">
+                <div className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-2rem))] bg-white border border-slate-200 rounded-2xl shadow-xl p-3 z-40 space-y-1">
                   <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     Actionable notifications
                   </div>
