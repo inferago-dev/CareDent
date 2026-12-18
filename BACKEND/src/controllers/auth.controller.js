@@ -26,14 +26,33 @@ function clearAuthCookie(res) {
 
 export const register = asyncHandler(async (req, res) => {
   const exists = await User.findOne({ email: req.body.email });
-  if (exists) throw ApiError.conflict('An account with that email already exists');
+  if (exists && exists.emailVerified !== false) {
+    throw ApiError.conflict('An account with that email already exists');
+  }
 
-  // role is deliberately not taken from the request body.
-  const user = await User.create({ ...req.body, role: 'customer' });
-  const token = signToken(user);
-  setAuthCookie(res, token);
+  let user;
+  if (exists) {
+    Object.assign(exists, req.body, { role: 'customer', emailVerified: false });
+    user = await exists.save();
+  } else {
+    // role is deliberately not taken from the request body.
+    user = await User.create({ ...req.body, role: 'customer', emailVerified: false });
+  }
 
-  res.status(201).json({ success: true, token, user: user.toPublic() });
+  const code = generateOtp();
+  await issueToken(user, 'otp', code, OTP_TTL_MINUTES * 60 * 1000);
+  await sendMail({
+    to: user.email,
+    subject: `${code} is your Care Dent verification code`,
+    html: signInCodeEmail({ name: user.name, code, minutes: OTP_TTL_MINUTES }),
+  });
+
+  res.status(201).json({
+    success: true,
+    requiresOtp: true,
+    email: user.email,
+    message: 'We emailed a 6-digit verification code to your address.',
+  });
 });
 
 export const login = asyncHandler(async (req, res) => {
@@ -44,6 +63,22 @@ export const login = asyncHandler(async (req, res) => {
     throw ApiError.unauthorized('Incorrect email or password');
   }
   if (!user.isActive) throw ApiError.forbidden('This account has been disabled');
+
+  if (user.emailVerified === false) {
+    const code = generateOtp();
+    await issueToken(user, 'otp', code, OTP_TTL_MINUTES * 60 * 1000);
+    await sendMail({
+      to: user.email,
+      subject: `${code} is your Care Dent verification code`,
+      html: signInCodeEmail({ name: user.name, code, minutes: OTP_TTL_MINUTES }),
+    });
+    return res.json({
+      success: true,
+      requiresOtp: true,
+      email: user.email,
+      message: 'We emailed a 6-digit verification code to complete your first sign-in.',
+    });
+  }
 
   user.lastLoginAt = new Date();
   await user.save({ validateBeforeSave: false });
@@ -191,6 +226,7 @@ export const verifyOtp = asyncHandler(async (req, res) => {
   }
   if (outcome !== 'ok') throw wrong();
 
+  user.emailVerified = true;
   user.lastLoginAt = new Date();
   await user.save({ validateBeforeSave: false });
 

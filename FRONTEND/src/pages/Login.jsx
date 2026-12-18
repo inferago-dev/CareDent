@@ -130,7 +130,7 @@ export default function Login() {
         const account = await loginWithCode(email, form.code.trim());
         navigate(landing(account), { replace: true });
       } else {
-        const account =
+        const result =
           mode === 'signin'
             ? await login(email, form.password)
             : await register({
@@ -141,7 +141,14 @@ export default function Login() {
               ...(form.clinicName.trim() ? { clinicName: form.clinicName.trim() } : {}),
               ...(form.city.trim() ? { city: form.city.trim() } : {}),
             });
-        navigate(landing(account), { replace: true });
+        if (result?.requiresOtp) {
+          setMode('code');
+          setCodeSent(true);
+          setNotice(result.message);
+          setForm((f) => ({ ...f, code: '' }));
+          return;
+        }
+        navigate(landing(result), { replace: true });
       }
     } catch (err) {
       setError(err.message);

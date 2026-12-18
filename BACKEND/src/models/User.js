@@ -37,6 +37,7 @@ const userSchema = new mongoose.Schema(
     clinicName: { type: String, trim: true },
     city: { type: String, trim: true },
     address: { type: String, trim: true },
+    emailVerified: { type: Boolean, default: true },
     isActive: { type: Boolean, default: true },
     lastLoginAt: { type: Date },
     /**

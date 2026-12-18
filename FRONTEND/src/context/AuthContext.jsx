@@ -42,7 +42,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(
-    async (email, password) => adopt(await authApi.login(email, password)),
+    async (email, password) => {
+      const res = await authApi.login(email, password);
+      if (res.requiresOtp) return res;
+      return adopt(res);
+    },
     [adopt]
   );
 
@@ -62,7 +66,14 @@ export function AuthProvider({ children }) {
     [adopt]
   );
 
-  const register = useCallback(async (data) => adopt(await authApi.register(data)), [adopt]);
+  const register = useCallback(
+    async (data) => {
+      const res = await authApi.register(data);
+      if (res.requiresOtp) return res;
+      return adopt(res);
+    },
+    [adopt]
+  );
 
   /**
    * Completes a reset from an emailed link. The API signs the account in on
