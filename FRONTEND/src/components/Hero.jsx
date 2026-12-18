@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ShieldCheck, Wrench, Award, Phone } from 'lucide-react';
+import { ArrowRight, Images, Wrench, Award, Phone } from 'lucide-react';
 import { COMPANY_DETAILS } from '../data/products';
 import useParallax from '../hooks/useParallax';
 
 const HERO_FACTS = [
-  { icon: ShieldCheck, title: '30+ Yrs Exp.', detail: 'Mr. Sivakumar', position: '-left-14 top-2' },
+  { icon: Images, title: 'Clinic Gallery', detail: 'View real setups', position: '-left-14 top-2', to: '/gallery' },
   { icon: Wrench, title: 'Site-Ready Installs', detail: 'Surveyed before delivery', position: '-right-10 bottom-16' },
   { icon: Award, title: 'Sales · Service', detail: 'Support, end to end', position: 'right-12 -top-5' },
 ];
@@ -131,21 +131,25 @@ export default function Hero({ onOpenQuoteModal }) {
                   the outer edges past the viewport (only the global
                   overflow-x:hidden was keeping that off-screen). Below sm the
                   same three facts render as the strip underneath instead. */}
-              {HERO_FACTS.map(({ icon: Icon, title, detail, position }, i) => (
-                <div
-                  key={title}
-                  style={heroEnter[`card${i}`]}
-                  className={`hidden sm:flex absolute z-20 backdrop-blur-xl bg-white/5 border border-white/10 p-2 pe-4 rounded-2xl items-center gap-3.5 hover:-translate-y-1 transition-transform cursor-default ${position}`}
-                >
-                  <div className="bg-cyan-500/20 p-2.5 rounded-xl border border-cyan-500/20">
-                    <Icon className="w-6 h-6 text-cyan-500" />
-                  </div>
-                  <div className="text-left">
-                    <div className="text-white text-sm sm:text-base tracking-tight">{title}</div>
-                    <div className="text-slate-400 text-xs tracking-tight">{detail}</div>
-                  </div>
-                </div>
-              ))}
+              {HERO_FACTS.map(({ icon: Icon, title, detail, position, to }, i) => {
+                const Tag = to ? Link : 'div';
+                return (
+                  <Tag
+                    key={title}
+                    {...(to ? { to } : {})}
+                    style={heroEnter[`card${i}`]}
+                    className={`hidden sm:flex absolute z-20 backdrop-blur-xl bg-white/5 border border-white/10 p-2 pe-4 rounded-2xl items-center gap-3.5 hover:-translate-y-1 transition-all ${to ? 'cursor-pointer hover:bg-white/10 hover:border-cyan-400/40' : 'cursor-default'} ${position}`}
+                  >
+                    <div className="bg-cyan-500/20 p-2.5 rounded-xl border border-cyan-500/20">
+                      <Icon className="w-6 h-6 text-cyan-500" />
+                    </div>
+                    <div className="text-left">
+                      <div className="text-white text-sm sm:text-base tracking-tight">{title}</div>
+                      <div className="text-slate-400 text-xs tracking-tight">{detail}</div>
+                    </div>
+                  </Tag>
+                );
+              })}
 
               {/* The Tooth Image */}
               <img
@@ -161,17 +165,24 @@ export default function Hero({ onOpenQuoteModal }) {
 
             {/* Phone layout for the same three facts. */}
             <ul className="sm:hidden grid grid-cols-3 gap-2 w-full mt-6">
-              {HERO_FACTS.map(({ icon: Icon, title, detail }, i) => (
-                <li
-                  key={title}
-                  style={heroEnter[`card${i}`]}
-                  className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-3 text-center"
-                >
-                  <Icon className="w-5 h-5 text-cyan-500 mx-auto" />
-                  <div className="text-white text-xs tracking-tight mt-2 leading-snug">{title}</div>
-                  <div className="text-slate-400 text-[11px] tracking-tight leading-snug mt-0.5">{detail}</div>
-                </li>
-              ))}
+              {HERO_FACTS.map(({ icon: Icon, title, detail, to }, i) => {
+                const content = (
+                  <>
+                    <Icon className="w-5 h-5 text-cyan-500 mx-auto" />
+                    <div className="text-white text-xs tracking-tight mt-2 leading-snug">{title}</div>
+                    <div className="text-slate-400 text-[11px] tracking-tight leading-snug mt-0.5">{detail}</div>
+                  </>
+                );
+                return (
+                  <li
+                    key={title}
+                    style={heroEnter[`card${i}`]}
+                    className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-3 text-center"
+                  >
+                    {to ? <Link to={to} className="block">{content}</Link> : content}
+                  </li>
+                );
+              })}
             </ul>
           </div>
 

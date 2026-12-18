@@ -33,7 +33,7 @@ const BREADCRUMB_TRAIL = [{ name: 'Home', path: '/' }, { name: 'Services', path:
 export default function Services() {
   // Services are editable from the admin content manager; fall back to the
   // bundled list if the API is unreachable so the page is never empty.
-  const { data } = useFetch((signal) => catalogApi.services({ signal }), []);
+  const { data, loading } = useFetch((signal) => catalogApi.services({ signal }), []);
   const services = data?.data?.length ? data.data : SERVICES_LIST;
 
   return (
@@ -74,56 +74,65 @@ export default function Services() {
       <section className="section-y">
         <div className="container-page max-w-7xl">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {services.map((service, idx) => {
-              const Icon = ICONS[service.iconName] || Wrench;
-              // Pre-installation is the one service with a page of its own.
-              const detailPath = DETAIL_PATHS[service.key || service.id];
-              const Card = detailPath ? Link : 'div';
-              return (
-                <Reveal key={service._id || service.key || service.id} delay={idx * 80} y={24}>
-                  <Card
-                    {...(detailPath ? { to: detailPath } : {})}
-                    className="group h-full flex flex-col bg-white border border-slate-200 rounded-2xl p-7 hover:border-cyan-200 hover:shadow-xl hover:shadow-cyan-900/5 transition-all duration-500"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 text-blue-950 flex items-center justify-center group-hover:bg-blue-950 group-hover:border-blue-950 group-hover:text-white transition-colors duration-500">
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <span className="text-xs font-medium text-slate-300 tracking-widest pt-1">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                    </div>
-
-                    <div className="space-y-2 mt-8">
-                      <h3 className="text-xl font-medium tracking-tight text-blue-950">{service.title}</h3>
-                      <p className="text-sm text-slate-500 leading-relaxed">{service.description}</p>
-                    </div>
-
-                    {/* Action row — a card that is itself a link can't hold another link,
-                        so the pre-installation card shows its action as plain text. */}
-                    <div className="mt-auto pt-6">
-                      <div className="flex items-center justify-between gap-3 pt-5 border-t border-slate-100">
-                        {detailPath ? (
-                          <span className="text-sm font-medium text-slate-700 group-hover:text-blue-950 transition-colors">
-                            See what your site needs
-                          </span>
-                        ) : (
-                          <a
-                            href="#book-service"
-                            className="text-sm font-medium text-slate-700 hover:text-blue-950 transition-colors"
-                          >
-                            Book a visit
-                          </a>
-                        )}
-                        <span className="w-8 h-8 rounded-full border border-slate-200 text-slate-500 flex items-center justify-center group-hover:bg-blue-950 group-hover:border-blue-950 group-hover:text-white transition-colors duration-500">
-                          <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            {loading && !data ? (
+              Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-64 rounded-2xl bg-slate-100 border border-slate-200 animate-pulse p-7"
+                />
+              ))
+            ) : (
+              services.map((service, idx) => {
+                const Icon = ICONS[service.iconName] || Wrench;
+                // Pre-installation is the one service with a page of its own.
+                const detailPath = DETAIL_PATHS[service.key || service.id];
+                const Card = detailPath ? Link : 'div';
+                return (
+                  <Reveal key={service.key || service.id || service._id} delay={idx * 80} y={24}>
+                    <Card
+                      {...(detailPath ? { to: detailPath } : {})}
+                      className="group h-full flex flex-col bg-white border border-slate-200 rounded-2xl p-7 hover:border-cyan-200 hover:shadow-xl hover:shadow-cyan-900/5 transition-all duration-500"
+                    >
+                      <div className="flex items-start justify-between">
+                        <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 text-blue-950 flex items-center justify-center group-hover:bg-blue-950 group-hover:border-blue-950 group-hover:text-white transition-colors duration-500">
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <span className="text-xs font-medium text-slate-300 tracking-widest pt-1">
+                          {String(idx + 1).padStart(2, '0')}
                         </span>
                       </div>
-                    </div>
-                  </Card>
-                </Reveal>
-              );
-            })}
+
+                      <div className="space-y-2 mt-8">
+                        <h3 className="text-xl font-medium tracking-tight text-blue-950">{service.title}</h3>
+                        <p className="text-sm text-slate-500 leading-relaxed">{service.description}</p>
+                      </div>
+
+                      {/* Action row — a card that is itself a link can't hold another link,
+                          so the pre-installation card shows its action as plain text. */}
+                      <div className="mt-auto pt-6">
+                        <div className="flex items-center justify-between gap-3 pt-5 border-t border-slate-100">
+                          {detailPath ? (
+                            <span className="text-sm font-medium text-slate-700 group-hover:text-blue-950 transition-colors">
+                              See what your site needs
+                            </span>
+                          ) : (
+                            <a
+                              href="#book-service"
+                              className="text-sm font-medium text-slate-700 hover:text-blue-950 transition-colors"
+                            >
+                              Book a visit
+                            </a>
+                          )}
+                          <span className="w-8 h-8 rounded-full border border-slate-200 text-slate-500 flex items-center justify-center group-hover:bg-blue-950 group-hover:border-blue-950 group-hover:text-white transition-colors duration-500">
+                            <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                          </span>
+                        </div>
+                      </div>
+                    </Card>
+                  </Reveal>
+                );
+              })
+            )}
           </div>
         </div>
       </section>

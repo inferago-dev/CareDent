@@ -149,10 +149,10 @@ export default function Contact() {
               <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
                 <div className="p-7 space-y-6">
                   {/* Header */}
-                  <div className="flex items-center gap-3">
-                    <img src="/CareDent_Logo.webp" alt="CareDent" className="w-10 h-10 object-contain shrink-0" />
+                  <div className="flex items-center gap-4">
+                    <img src="/CareDent_Logo.webp" alt="CareDent" className="h-16 sm:h-20 w-auto object-contain shrink-0" />
                     <div>
-                      <h3 className="font-medium tracking-tight text-slate-900">Care Dent</h3>
+                      <h3 className="text-lg font-semibold tracking-tight text-slate-900">Care Dent</h3>
                       <p className="text-xs text-slate-500 tracking-tight">Founded by Mr. Sivakumar</p>
                     </div>
                   </div>
