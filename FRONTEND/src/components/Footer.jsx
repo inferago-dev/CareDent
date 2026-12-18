@@ -41,7 +41,7 @@ export default function Footer() {
 
           {/* Brand */}
           <Reveal className="sm:col-span-2 lg:col-span-4 space-y-4" variant="left" x={30}>
-            <Link to="/" className="inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 shrink-0 bg-white rounded-2xl p-2.5 shadow-md">
+            <Link to="/" className="inline-flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 shrink-0 bg-white rounded-2xl p-3 shadow-md">
               <img
                 src="/CareDent_Logo.webp"
                 alt="CareDent - We care for your precious equipments"

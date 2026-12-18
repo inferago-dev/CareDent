@@ -137,7 +137,7 @@ export default function Navbar({ onOpenQuoteModal }) {
               <img
                 src="/CareDent_Logo.webp"
                 alt="CareDent"
-                className="h-14 sm:h-16 lg:h-20 w-auto object-contain"
+                className="h-20 sm:h-24 lg:h-24 xl:h-28 w-auto object-contain"
               />
             </Link>
 
