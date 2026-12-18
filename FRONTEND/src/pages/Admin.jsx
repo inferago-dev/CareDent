@@ -228,7 +228,7 @@ export default function Admin() {
           </div>
         </div>
 
-        {tab === 'dashboard' && <Dashboard onJump={setTab} onRefreshStats={refreshStats} />}
+        {tab === 'dashboard' && <Dashboard onJump={setTab} onRefreshStats={refreshStats} notify={notify} />}
         {tab === 'products' && <Products notify={notify} />}
         {tab === 'inventory' && <Inventory notify={notify} />}
         {tab === 'orders' && <Orders notify={notify} />}

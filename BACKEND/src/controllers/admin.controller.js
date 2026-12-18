@@ -5,6 +5,10 @@ import Quotation from '../models/Quotation.js';
 import ServiceTicket from '../models/ServiceTicket.js';
 import Invoice from '../models/Invoice.js';
 import ContactMessage from '../models/ContactMessage.js';
+import Document from '../models/Document.js';
+import AuthToken from '../models/AuthToken.js';
+import Counter from '../models/Counter.js';
+import Service from '../models/Service.js';
 import { LOW_STOCK_EXPR } from './inventory.controller.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
@@ -134,4 +138,41 @@ export const adminUpdateCustomer = asyncHandler(async (req, res) => {
   });
   if (!user) throw ApiError.notFound('Customer not found');
   res.json({ success: true, data: user.toPublic() });
+});
+
+/**
+ * Removes all customer, transactional, and test data while keeping Products,
+ * active Services, GalleryItems, and Admin accounts intact.
+ */
+export const cleanTestData = asyncHandler(async (_req, res) => {
+  const [users, orders, quotes, tickets, invoices, messages, docs, tokens, counters, amcServices] =
+    await Promise.all([
+      User.deleteMany({ role: { $ne: 'admin' } }),
+      Order.deleteMany({}),
+      Quotation.deleteMany({}),
+      ServiceTicket.deleteMany({}),
+      Invoice.deleteMany({}),
+      ContactMessage.deleteMany({}),
+      Document.deleteMany({}),
+      AuthToken.deleteMany({}),
+      Counter.deleteMany({}),
+      Service.deleteMany({ key: 'amc' }),
+    ]);
+
+  res.json({
+    success: true,
+    message: 'Test & customer data cleaned. Products, services, gallery, and admin accounts kept.',
+    data: {
+      customers: users.deletedCount,
+      orders: orders.deletedCount,
+      quotations: quotes.deletedCount,
+      tickets: tickets.deletedCount,
+      invoices: invoices.deletedCount,
+      messages: messages.deletedCount,
+      documents: docs.deletedCount,
+      tokens: tokens.deletedCount,
+      counters: counters.deletedCount,
+      amcServices: amcServices.deletedCount,
+    },
+  });
 });

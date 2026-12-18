@@ -152,6 +152,7 @@ export const portalApi = {
 
 export const adminApi = {
   dashboard: (opts) => api.get('/admin/dashboard', opts),
+  cleanTestData: () => api.post('/admin/maintenance/clean-test-data', {}),
 
   inventory: (params, opts) => api.get(`/admin/inventory${qs(params)}`, opts),
   adjustStock: (id, data) => api.patch(`/admin/inventory/${id}`, data),

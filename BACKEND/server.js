@@ -1,9 +1,11 @@
 import app from './src/app.js';
 import { connectDB } from './src/config/db.js';
 import { env } from './src/config/env.js';
+import { syncAdminFromEnv } from './src/utils/syncAdmin.js';
 
 async function start() {
   await connectDB();
+  await syncAdminFromEnv();
 
   const server = app.listen(env.port, () => {
     console.log(`[api] Care Dent API listening on http://localhost:${env.port} (${env.nodeEnv})`);

@@ -1,12 +1,31 @@
+import { useState } from 'react';
 import useFetch from '../../hooks/useFetch';
-import { AlertTriangle, Boxes, CreditCard, FileText, Mail, Package, RefreshCw, ShoppingCart, TrendingUp, Users, Wrench } from 'lucide-react';
+import { AlertTriangle, Boxes, CreditCard, FileText, Mail, Package, RefreshCw, ShoppingCart, Trash2, TrendingUp, Users, Wrench } from 'lucide-react';
 import { adminApi } from '../../lib/api';
 import { ErrorBlock, LoadingBlock, StatusPill } from '../../components/ui';
 import { formatCurrency } from '../../lib/format';
 import { Btn, DataTable, Panel, Td } from '../../components/admin/AdminBits';
 
-function Dashboard({ onJump, onRefreshStats }) {
+function Dashboard({ onJump, onRefreshStats, notify }) {
   const { data, loading, error, reload } = useFetch((signal) => adminApi.dashboard({ signal }), []);
+  const [cleaning, setCleaning] = useState(false);
+
+  const handleCleanTestData = async () => {
+    if (!window.confirm('Remove all test/customer accounts, orders, quotations, service tickets, invoices, messages, and documents? Products, services, gallery photos, and your admin account will stay intact.')) {
+      return;
+    }
+    setCleaning(true);
+    try {
+      const res = await adminApi.cleanTestData();
+      notify?.(res.message || 'Test & customer data cleaned');
+      reload();
+      onRefreshStats?.();
+    } catch (err) {
+      notify?.(err.message, 'error');
+    } finally {
+      setCleaning(false);
+    }
+  };
 
   if (loading) return <LoadingBlock label="Loading dashboard…" />;
   if (error) return <ErrorBlock error={error} onRetry={reload} />;
@@ -28,17 +47,26 @@ function Dashboard({ onJump, onRefreshStats }) {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-slate-500">Live database metrics (no cached data)</p>
-        <Btn
-          variant="ghost"
-          onClick={() => {
-            reload();
-            onRefreshStats?.();
-          }}
-        >
-          <RefreshCw className="w-3.5 h-3.5" /> Refresh data
-        </Btn>
+        <div className="flex items-center gap-2">
+          <Btn
+            variant="danger"
+            onClick={handleCleanTestData}
+            disabled={cleaning}
+          >
+            <Trash2 className="w-3.5 h-3.5" /> {cleaning ? 'Cleaning…' : 'Clean Test Data'}
+          </Btn>
+          <Btn
+            variant="ghost"
+            onClick={() => {
+              reload();
+              onRefreshStats?.();
+            }}
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Refresh data
+          </Btn>
+        </div>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((c) => {

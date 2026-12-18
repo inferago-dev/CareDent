@@ -26,6 +26,7 @@ const withId = validate({ params: idParamSchema });
 
 /* dashboard */
 router.get('/dashboard', admin.dashboard);
+router.post('/maintenance/clean-test-data', admin.cleanTestData);
 
 /* customers */
 router.get('/customers', admin.listCustomers);
