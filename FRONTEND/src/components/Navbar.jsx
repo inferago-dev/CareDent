@@ -110,12 +110,12 @@ export default function Navbar({ onOpenQuoteModal }) {
   /*
    * Navbar background strategy:
    *
-   * Crisp white frosted bar with high-contrast black links and blue CareDent
-   * branding across both dark-hero pages (/) and light-bg pages.
+   * Original deep blue-950 frosted bar with crisp white links, centered CareDent
+   * wordmark, and the logo framed in a white square badge on the left.
    */
   const headerBg = scrolled
-    ? 'bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-md shadow-slate-900/5'
-    : 'bg-white/95 backdrop-blur-md border-b border-slate-200/80';
+    ? 'bg-blue-950/95 backdrop-blur-xl border-b border-white/10 shadow-lg shadow-blue-950/25'
+    : 'bg-blue-950/90 backdrop-blur-md border-b border-white/10';
 
   return (
     <>
@@ -126,17 +126,35 @@ export default function Navbar({ onOpenQuoteModal }) {
             from reaching the page behind them. */}
         <div aria-hidden="true" className={`absolute inset-0 -z-10 pointer-events-none transition-all duration-500 ${headerBg}`} />
         <div className="container-page max-w-7xl">
-          <div className="relative flex items-center justify-between h-20 sm:h-24 gap-4">
-            {/* Brand Lockup: Logo + CareDent together on white header background */}
-            <Link to="/" className="flex items-center gap-2.5 sm:gap-3 shrink-0 py-1 group">
+          {/* Desktop Centered CareDent Brand Title */}
+          <div className="hidden lg:flex items-center justify-center pt-3.5 pb-1">
+            <Link
+              to="/"
+              className="text-3xl xl:text-4xl font-extrabold tracking-tight leading-none text-white hover:text-cyan-400 transition-colors whitespace-nowrap"
+            >
+              CareDent
+            </Link>
+          </div>
+
+          <div className="relative flex items-center justify-between h-20 sm:h-24 lg:h-20 gap-4">
+            {/* Logo only on the left inside a white square badge (matching footer) */}
+            <Link
+              to="/"
+              className="flex items-center justify-center shrink-0 bg-white rounded-2xl p-2 sm:p-2.5 shadow-md"
+            >
               <img
                 src="/CareDent_Logo.webp"
                 alt="CareDent"
-                className="h-14 sm:h-16 w-auto object-contain"
+                className="h-12 sm:h-14 lg:h-14 w-auto object-contain"
               />
-              <span className="text-xl sm:text-2xl font-extrabold tracking-tight leading-none text-blue-950 group-hover:text-cyan-700 transition-colors whitespace-nowrap">
-                CareDent
-              </span>
+            </Link>
+
+            {/* Mobile & Tablet Centered CareDent Title */}
+            <Link
+              to="/"
+              className="lg:hidden absolute left-1/2 -translate-x-1/2 text-2xl sm:text-3xl font-extrabold tracking-tight text-white hover:text-cyan-400 transition-colors whitespace-nowrap"
+            >
+              CareDent
             </Link>
 
             {/* Desktop Navigation Links */}
@@ -147,13 +165,13 @@ export default function Navbar({ onOpenQuoteModal }) {
                   return (
                     <div
                       key={link.name}
-                      className="relative h-20 sm:h-24 flex items-center group shrink-0"
+                      className="relative h-20 flex items-center group shrink-0"
                       onMouseEnter={() => setMegaMenuOpen(true)}
                       onMouseLeave={() => setMegaMenuOpen(false)}
                     >
                       <button
                         onClick={() => navigate('/products')}
-                        className={`flex items-center gap-1 text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap transition-colors ${active ? 'text-cyan-700 font-semibold' : 'text-black group-hover:text-cyan-700'
+                        className={`flex items-center gap-1 text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap transition-colors ${active ? 'text-cyan-400 font-semibold' : 'text-white/90 group-hover:text-cyan-400'
                           }`}
                       >
                         {link.name}
@@ -166,7 +184,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                       {/* Products Mega-Menu — unified light glass panel */}
                       {shouldRenderMegaMenu && (
                         <div
-                          className={`absolute top-20 sm:top-24 left-1/2 -translate-x-1/2 w-[560px] backdrop-blur-2xl bg-white/95 border border-slate-200 shadow-xl rounded-2xl overflow-hidden ${megaMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
+                          className={`absolute top-20 left-1/2 -translate-x-1/2 w-[560px] backdrop-blur-2xl bg-white/95 border border-slate-200 shadow-xl rounded-2xl overflow-hidden ${megaMenuOpen ? 'animate-drop-in' : 'animate-drop-out'}`}
                         >
                           <div className="grid grid-cols-2 divide-x divide-slate-200">
                             {/* Popular Models */}
@@ -221,7 +239,7 @@ export default function Navbar({ onOpenQuoteModal }) {
                   <Link
                     key={link.name}
                     to={link.path}
-                    className={`text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap shrink-0 transition-colors ${active ? 'text-cyan-700 font-semibold' : 'text-black hover:text-cyan-700'
+                    className={`text-[13px] xl:text-sm font-medium tracking-tight whitespace-nowrap shrink-0 transition-colors ${active ? 'text-cyan-400 font-semibold' : 'text-white/90 hover:text-cyan-400'
                       }`}
                   >
                     {link.name}
@@ -239,9 +257,9 @@ export default function Navbar({ onOpenQuoteModal }) {
                     onClick={() => setAccountMenuOpen((v) => !v)}
                     aria-expanded={accountMenuOpen}
                     aria-haspopup="menu"
-                    className="flex items-center gap-2 text-sm font-medium text-black hover:text-cyan-700 transition-colors"
+                    className="flex items-center gap-2 text-sm font-medium text-white/90 hover:text-cyan-400 transition-colors"
                   >
-                    <span className="w-7 h-7 rounded-full bg-blue-950 text-white flex items-center justify-center text-[11px] font-bold shrink-0">
+                    <span className="w-7 h-7 rounded-full bg-cyan-500 text-blue-950 flex items-center justify-center text-[11px] font-bold shrink-0">
                       {initials(user?.name)}
                     </span>
                     <span className="max-w-[110px] truncate">{user?.name?.split(' ')[0] || 'Account'}</span>
@@ -285,14 +303,14 @@ export default function Navbar({ onOpenQuoteModal }) {
               ) : (
                 <Link
                   to="/login"
-                  className="flex items-center gap-1.5 text-sm font-medium text-black hover:text-cyan-700 transition-colors"
+                  className="flex items-center gap-1.5 text-sm font-medium text-white/90 hover:text-cyan-400 transition-colors"
                 >
                   <User className="w-4 h-4" />
                   <span>Login</span>
                 </Link>
               )}
 
-              <div className="w-px h-5 bg-slate-200" />
+              <div className="w-px h-5 bg-white/20" />
 
               <button
                 onClick={() => onOpenQuoteModal && onOpenQuoteModal()}
@@ -307,7 +325,7 @@ export default function Navbar({ onOpenQuoteModal }) {
             <div className="flex lg:hidden items-center gap-1 ml-auto">
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 text-black hover:text-cyan-700 transition-transform duration-200"
+                className="p-2 text-white hover:text-cyan-400 transition-transform duration-200"
                 style={{ transform: mobileMenuOpen ? 'rotate(90deg)' : 'rotate(0deg)' }}
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={mobileMenuOpen}
