@@ -10,6 +10,16 @@ const oneOf = (values) => z.enum(values);
 const trimmed = (min, max, label) =>
   z.string({ error: `${label} is required` }).trim().min(min, `${label} is required`).max(max, `${label} is too long`);
 
+// Public enquiries are plain text. Rendering must still escape values for
+// their output context, including records stored before this validation.
+const plainTextFields = (fields) => (data, ctx) => {
+  for (const field of fields) {
+    if (typeof data[field] === 'string' && /<\/?[a-z][^>]*>/i.test(data[field])) {
+      ctx.addIssue({ code: 'custom', path: [field], message: 'Enter plain text without HTML' });
+    }
+  }
+};
+
 export const email = z.string().trim().toLowerCase().email('Enter a valid email address');
 export const phone = z
   .string()
@@ -101,7 +111,7 @@ export const quotationSchema = z.object({
   productRef: objectId.optional(),
   quantity: z.coerce.number().int().min(1).max(99).default(1),
   notes: z.string().trim().max(2000).optional().or(z.literal('')),
-});
+}).superRefine(plainTextFields(['name', 'clinicName', 'address', 'product', 'notes']));
 
 const optionalDate = z.union([z.literal(''), z.null(), z.coerce.date()]).transform((v) => (v === '' ? null : v)).optional();
 
@@ -124,7 +134,7 @@ export const contactSchema = z.object({
   phone: phone.optional().or(z.literal('')),
   subject: z.string().trim().max(160).optional().or(z.literal('')),
   message: trimmed(5, 4000, 'Message'),
-});
+}).superRefine(plainTextFields(['name', 'subject', 'message']));
 
 /* ---------------- service ticket ---------------- */
 export const ticketSchema = z.object({
@@ -311,7 +321,7 @@ export const messageUpdateSchema = z.object({
 });
 
 export const customerActiveSchema = z.object({
-  isActive: z.coerce.boolean(),
+  isActive: z.boolean(),
 });
 
 export const serviceUpsertSchema = z.object({

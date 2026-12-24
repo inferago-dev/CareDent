@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { USER_ROLES } from '../constants/domain.js';
+import { USER_ROLES, ADMIN_PERMISSIONS } from '../constants/domain.js';
 import bcrypt from 'bcryptjs';
 
 const userSchema = new mongoose.Schema(
@@ -33,12 +33,17 @@ const userSchema = new mongoose.Schema(
      */
     googleId: { type: String, index: true, sparse: true, unique: true },
     role: { type: String, enum: USER_ROLES, default: 'customer', index: true },
+    adminPermissions: { type: [String], enum: ADMIN_PERMISSIONS, default: [] },
+    adminAllCustomers: { type: Boolean, default: false },
+    adminCustomerIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     phone: { type: String, trim: true },
     clinicName: { type: String, trim: true },
     city: { type: String, trim: true },
     address: { type: String, trim: true },
     emailVerified: { type: Boolean, default: true },
     isActive: { type: Boolean, default: true },
+    statusChangedAt: { type: Date },
+    statusChangedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     lastLoginAt: { type: Date },
     /**
      * When a password was last set, and by its presence whether there is one
@@ -70,6 +75,9 @@ userSchema.methods.toPublic = function toPublic() {
   const { _id, name, email, role, phone, clinicName, city, address, createdAt } = this;
   return {
     id: _id, name, email, role, phone, clinicName, city, address, createdAt,
+    ...(role === 'admin' ? {
+      adminPermissions: this.adminPermissions || [], adminAllCustomers: this.adminAllCustomers === true,
+    } : {}),
     // Lets the portal offer "set a password" to an account that signed up
     // through Google and has never had one, and hide the change-password form
     // that would otherwise ask for a current password that does not exist.

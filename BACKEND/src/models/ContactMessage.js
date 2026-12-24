@@ -11,6 +11,8 @@ const contactSchema = new mongoose.Schema(
     message: { type: String, required: [true, 'Message is required'], trim: true, maxlength: 4000 },
     status: { type: String, enum: MESSAGE_STATUSES, default: 'New', index: true },
     repliedAt: { type: Date },
+    deletedAt: { type: Date, default: null },
+    deletedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     adminNotes: { type: String, trim: true },
     adminReply: {
       message: { type: String, trim: true, maxlength: 4000 },

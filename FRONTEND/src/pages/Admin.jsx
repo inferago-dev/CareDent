@@ -43,13 +43,19 @@ export default function Admin() {
   const [stats, setStats] = useState(null);
   const [alertsOpen, setAlertsOpen] = useState(false);
   const { user, logout } = useAuth();
+  const permissions = user?.adminPermissions || [];
+  const globalAccess = user?.adminAllCustomers === true;
+  const globalTabs = ['orders', 'quotations', 'service-requests', 'invoices', 'documents'];
+  const canOpen = (id) => id === 'customers' ? permissions.includes('customers:read')
+    : id === 'messages' ? permissions.includes('messages:read') : !globalTabs.includes(id) || globalAccess;
   const navigate = useNavigate();
 
   const notify = useCallback((message, tone = 'ok') => setToast({ message, tone }), []);
 
   const refreshStats = useCallback(() => {
+    if (!globalAccess) return;
     adminApi.dashboard().then((res) => setStats(res?.data?.stats || null)).catch(() => {});
-  }, []);
+  }, [globalAccess]);
 
   useEffect(() => {
     refreshStats();
@@ -132,7 +138,7 @@ export default function Admin() {
           aria-label="Admin sections"
           className="flex lg:block gap-2 lg:gap-0 lg:space-y-1.5 overflow-x-auto lg:overflow-visible -mx-4 px-4 lg:mx-0 lg:px-0 pb-1 lg:pb-0 text-sm font-medium"
         >
-          {MENU.map((item) => {
+          {MENU.filter((item) => canOpen(item.id)).map((item) => {
             const Icon = item.icon;
             const isActive = tab === item.id;
             const badge = badgeFor(item.id);
@@ -228,7 +234,9 @@ export default function Admin() {
           </div>
         </div>
 
-        {tab === 'dashboard' && <Dashboard onJump={setTab} onRefreshStats={refreshStats} notify={notify} />}
+        {tab === 'dashboard' && (globalAccess
+          ? <Dashboard onJump={(id) => { if (canOpen(id)) setTab(id); }} onRefreshStats={refreshStats} />
+          : <p className="text-sm text-slate-600">Choose an available section from the menu. The dashboard requires global customer access.</p>)}
         {tab === 'products' && <Products notify={notify} />}
         {tab === 'inventory' && <Inventory notify={notify} />}
         {tab === 'orders' && <Orders notify={notify} />}

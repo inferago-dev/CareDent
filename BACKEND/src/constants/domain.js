@@ -90,4 +90,9 @@ export const PRODUCT_KINDS = ['chair', 'equipment'];
 
 export const USER_ROLES = ['customer', 'admin'];
 
+export const ADMIN_PERMISSIONS = [
+  'customers:read', 'customers:write', 'customers:status',
+  'messages:read', 'messages:write', 'messages:delete',
+];
+
 export const QUOTATION_SOURCES = ['website', 'phone', 'walk-in', 'referral'];

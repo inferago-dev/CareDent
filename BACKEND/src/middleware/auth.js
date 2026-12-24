@@ -54,6 +54,21 @@ export const restrictTo = (...roles) => (req, _res, next) => {
 
 export const adminOnly = [protect, restrictTo('admin')];
 
+// Permissions are read from the current database user on every request.
+export const requirePermission = (permission) => (req, _res, next) => {
+  if (req.user?.role !== 'admin' || !req.user.adminPermissions?.includes(permission)) {
+    return next(ApiError.forbidden('This action requires an additional admin permission'));
+  }
+  next();
+};
+
+// These business routes contain records across customers, including guest
+// records without a user ID. Only explicitly global admins may access them.
+export const requireGlobalCustomerScope = (req, _res, next) => {
+  if (!req.user?.adminAllCustomers) return next(ApiError.forbidden('Global customer access required'));
+  next();
+};
+
 export function signToken(user) {
   return jwt.sign({ sub: user._id.toString(), role: user.role }, env.jwtSecret, {
     expiresIn: env.jwtExpiresIn,

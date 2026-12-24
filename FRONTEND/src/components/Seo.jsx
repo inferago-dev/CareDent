@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router-dom';
+import { serializeJson } from '../lib/serializeJson';
 import {
   SITE_NAME, DEFAULT_OG_IMAGE, DEFAULT_OG_IMAGE_WIDTH, DEFAULT_OG_IMAGE_HEIGHT,
   DEFAULT_OG_IMAGE_ALT, absoluteUrl, buildTitle, clampDescription,
@@ -72,7 +73,7 @@ export default function Seo({
           key={`${block['@type'] || 'schema'}-${i}`}
           type="application/ld+json"
           // Angle brackets in JSON-LD can otherwise close the script element early.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(block).replace(/</g, '\\u003c') }}
+          dangerouslySetInnerHTML={{ __html: serializeJson(block) }}
         />
       ))}
     </>

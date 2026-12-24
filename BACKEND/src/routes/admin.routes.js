@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { adminOnly } from '../middleware/auth.js';
+import { adminOnly, requirePermission, requireGlobalCustomerScope } from '../middleware/auth.js';
 import { upload } from '../middleware/upload.js';
 import validate from '../middleware/validate.js';
 import * as admin from '../controllers/admin.controller.js';
@@ -22,17 +22,17 @@ import {
 
 const router = Router();
 router.use(adminOnly);
+router.use(['/dashboard', '/orders', '/quotations', '/service-requests', '/invoices', '/documents'], requireGlobalCustomerScope);
 const withId = validate({ params: idParamSchema });
 
 /* dashboard */
 router.get('/dashboard', admin.dashboard);
-router.post('/maintenance/clean-test-data', admin.cleanTestData);
 
 /* customers */
-router.get('/customers', admin.listCustomers);
-router.get('/customers/:id', withId, admin.getCustomer);
-router.patch('/customers/:id', validate({ params: idParamSchema, body: updateMeSchema }), admin.adminUpdateCustomer);
-router.patch('/customers/:id/active', validate({ params: idParamSchema, body: customerActiveSchema }), admin.setCustomerActive);
+router.get('/customers', requirePermission('customers:read'), admin.listCustomers);
+router.get('/customers/:id', requirePermission('customers:read'), withId, admin.getCustomer);
+router.patch('/customers/:id', requirePermission('customers:write'), validate({ params: idParamSchema, body: updateMeSchema }), admin.adminUpdateCustomer);
+router.patch('/customers/:id/active', requirePermission('customers:status'), validate({ params: idParamSchema, body: customerActiveSchema }), admin.setCustomerActive);
 
 /* products */
 router.get('/products', product.adminListProducts);
@@ -72,10 +72,10 @@ router.post('/invoices/:id/payment', validate({ params: idParamSchema, body: inv
 router.delete('/invoices/:id', withId, invoice.adminDeleteInvoice);
 
 /* contact messages */
-router.get('/messages', contact.adminListMessages);
-router.patch('/messages/:id', validate({ params: idParamSchema, body: messageUpdateSchema }), contact.adminUpdateMessage);
-router.post('/messages/:id/reply', validate({ params: idParamSchema, body: replySchema }), contact.adminReplyMessage);
-router.delete('/messages/:id', withId, contact.adminDeleteMessage);
+router.get('/messages', requirePermission('messages:read'), contact.adminListMessages);
+router.patch('/messages/:id', requirePermission('messages:write'), validate({ params: idParamSchema, body: messageUpdateSchema }), contact.adminUpdateMessage);
+router.post('/messages/:id/reply', requirePermission('messages:write'), validate({ params: idParamSchema, body: replySchema }), contact.adminReplyMessage);
+router.delete('/messages/:id', requirePermission('messages:delete'), withId, contact.adminDeleteMessage);
 
 /* documents */
 router.get('/documents', document.adminListDocuments);

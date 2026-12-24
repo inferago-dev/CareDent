@@ -6,14 +6,12 @@ import ServiceTicket from '../models/ServiceTicket.js';
 import Invoice from '../models/Invoice.js';
 import ContactMessage from '../models/ContactMessage.js';
 import Document from '../models/Document.js';
-import AuthToken from '../models/AuthToken.js';
-import Counter from '../models/Counter.js';
-import Service from '../models/Service.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { parsePaging, pageMeta } from '../utils/pagination.js';
 import { containsRegex } from '../utils/escapeRegex.js';
 import { OPEN_ORDER_STATUSES, OPEN_TICKET_STATUSES } from '../constants/domain.js';
+import { customerScope, messageScope } from '../utils/adminScope.js';
 
 export const dashboard = asyncHandler(async (_req, res) => {
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
@@ -23,7 +21,7 @@ export const dashboard = asyncHandler(async (_req, res) => {
     quotesNew, ticketsOpen, messagesNew,
     revenueAgg, recentOrders, recentQuotes, recentTickets, monthlyAgg,
   ] = await Promise.all([
-    User.countDocuments({ role: 'customer', isActive: true }),
+    User.countDocuments({ role: 'customer', isActive: true, ...customerScope(_req.user) }),
     Product.find({ isActive: true })
       .sort({ stock: 1 })
       .select('name slug stock lowStockThreshold reorderQuantity')
@@ -32,7 +30,7 @@ export const dashboard = asyncHandler(async (_req, res) => {
     Order.countDocuments({ status: { $in: OPEN_ORDER_STATUSES } }),
     Quotation.countDocuments({ status: 'New' }),
     ServiceTicket.countDocuments({ status: { $in: OPEN_TICKET_STATUSES } }),
-    ContactMessage.countDocuments({ status: 'New' }),
+    ContactMessage.countDocuments({ ...messageScope(_req.user), status: 'New' }),
     Invoice.aggregate([
       { $match: { status: { $in: ['Paid', 'Partially Paid'] } } },
       { $group: { _id: null, collected: { $sum: '$amountPaid' }, billed: { $sum: '$amount' } } },
@@ -83,21 +81,22 @@ export const dashboard = asyncHandler(async (_req, res) => {
 
 export const listCustomers = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePaging(req.query);
-  const filter = { role: 'customer' };
+  const filter = { role: 'customer', ...customerScope(req.user) };
   if (req.query.q) {
     const rx = containsRegex(req.query.q);
     filter.$or = [{ name: rx }, { email: rx }, { clinicName: rx }, { phone: rx }];
   }
 
   const [items, total] = await Promise.all([
-    User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    User.find(filter).select('name email phone clinicName city address isActive createdAt').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
     User.countDocuments(filter),
   ]);
   res.json({ success: true, data: items, meta: pageMeta(total, page, limit) });
 });
 
 export const getCustomer = asyncHandler(async (req, res) => {
-  const user = await User.findOne({ _id: req.params.id, role: 'customer' }).lean();
+  const user = await User.findOne({ ...customerScope(req.user, req.params.id), role: 'customer' })
+    .select('name email phone clinicName city address isActive createdAt').lean();
   if (!user) throw ApiError.notFound('Customer not found');
 
   const [orders, quotations, tickets, invoices, messages] = await Promise.all([
@@ -105,7 +104,9 @@ export const getCustomer = asyncHandler(async (req, res) => {
     Quotation.find({ user: user._id }).sort({ createdAt: -1 }).lean(),
     ServiceTicket.find({ user: user._id }).sort({ createdAt: -1 }).lean(),
     Invoice.find({ user: user._id }).sort({ issuedOn: -1 }).lean(),
-    ContactMessage.find({ user: user._id }).sort({ createdAt: -1 }).lean(),
+    req.user.adminPermissions?.includes('messages:read')
+      ? ContactMessage.find({ ...messageScope(req.user), user: user._id }).sort({ createdAt: -1 }).lean()
+      : [],
   ]);
 
   res.json({ success: true, data: { user, orders, quotations, tickets, invoices, messages } });
@@ -113,8 +114,8 @@ export const getCustomer = asyncHandler(async (req, res) => {
 
 export const setCustomerActive = asyncHandler(async (req, res) => {
   const user = await User.findOneAndUpdate(
-    { _id: req.params.id, role: 'customer' },
-    { isActive: Boolean(req.body.isActive) },
+    { ...customerScope(req.user, req.params.id), role: 'customer' },
+    { isActive: req.body.isActive, statusChangedAt: new Date(), statusChangedBy: req.user._id },
     { new: true }
   );
   if (!user) throw ApiError.notFound('Customer not found');
@@ -136,47 +137,10 @@ export const adminUpdateCustomer = asyncHandler(async (req, res) => {
   if (city !== undefined) patch.city = city;
   if (address !== undefined) patch.address = address;
 
-  const user = await User.findOneAndUpdate({ _id: req.params.id, role: 'customer' }, patch, {
+  const user = await User.findOneAndUpdate({ ...customerScope(req.user, req.params.id), role: 'customer' }, patch, {
     new: true,
     runValidators: true,
   });
   if (!user) throw ApiError.notFound('Customer not found');
   res.json({ success: true, data: user.toPublic() });
-});
-
-/**
- * Removes all customer, transactional, and test data while keeping Products,
- * active Services, GalleryItems, and Admin accounts intact.
- */
-export const cleanTestData = asyncHandler(async (_req, res) => {
-  const [users, orders, quotes, tickets, invoices, messages, docs, tokens, counters, amcServices] =
-    await Promise.all([
-      User.deleteMany({ role: { $ne: 'admin' } }),
-      Order.deleteMany({}),
-      Quotation.deleteMany({}),
-      ServiceTicket.deleteMany({}),
-      Invoice.deleteMany({}),
-      ContactMessage.deleteMany({}),
-      Document.deleteMany({}),
-      AuthToken.deleteMany({}),
-      Counter.deleteMany({}),
-      Service.deleteMany({ key: 'amc' }),
-    ]);
-
-  res.json({
-    success: true,
-    message: 'Test & customer data cleaned. Products, services, gallery, and admin accounts kept.',
-    data: {
-      customers: users.deletedCount,
-      orders: orders.deletedCount,
-      quotations: quotes.deletedCount,
-      tickets: tickets.deletedCount,
-      invoices: invoices.deletedCount,
-      messages: messages.deletedCount,
-      documents: docs.deletedCount,
-      tokens: tokens.deletedCount,
-      counters: counters.deletedCount,
-      amcServices: amcServices.deletedCount,
-    },
-  });
 });

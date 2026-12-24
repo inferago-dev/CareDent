@@ -5,8 +5,11 @@ import { formatDate } from '../../lib/format';
 import { Btn, DataTable, Field, Modal, Td, inputClass } from '../../components/admin/AdminBits';
 import { ErrorLine, ListShell } from './shared';
 import { useAdminList } from './helpers';
+import { useAuth } from '../../context/AuthContext';
 
 function Customers({ notify }) {
+  const { user } = useAuth();
+  const can = (permission) => user?.adminPermissions?.includes(permission);
   const { items, loading, error, reload, search, setSearch } = useAdminList(adminApi.customers);
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -69,10 +72,10 @@ function Customers({ notify }) {
               </Td>
               <Td>
                 <div className="flex justify-end gap-2">
-                  <Btn variant="ghost" onClick={() => { setEditing({ ...c }); setFormError(null); }}>Edit</Btn>
-                  <Btn variant={c.isActive ? 'danger' : 'ghost'} onClick={() => toggle(c)}>
+                  {can('customers:write') && <Btn variant="ghost" onClick={() => { setEditing({ ...c }); setFormError(null); }}>Edit</Btn>}
+                  {can('customers:status') && <Btn variant={c.isActive ? 'danger' : 'ghost'} onClick={() => toggle(c)}>
                     {c.isActive ? 'Disable' : 'Enable'}
-                  </Btn>
+                  </Btn>}
                 </div>
               </Td>
             </tr>

@@ -6,8 +6,11 @@ import { formatDate, formatDateTime } from '../../lib/format';
 import { Btn, DataTable, Field, Modal, Td, inputClass } from '../../components/admin/AdminBits';
 import { ListShell } from './shared';
 import { useAdminList } from './helpers';
+import { useAuth } from '../../context/AuthContext';
 
 function Messages({ notify }) {
+  const { user } = useAuth();
+  const can = (permission) => user?.adminPermissions?.includes(permission);
   const { items, loading, error, reload } = useAdminList(adminApi.messages);
   const [open, setOpen] = useState(null);
   const [replyText, setReplyText] = useState('');
@@ -41,10 +44,10 @@ function Messages({ notify }) {
   };
 
   const remove = async (m) => {
-    if (!window.confirm('Delete this enquiry?')) return;
+    if (!window.confirm('Remove this enquiry from the inbox? The record will be retained.')) return;
     try {
       await adminApi.deleteMessage(m._id);
-      notify('Enquiry deleted');
+      notify('Enquiry removed from inbox');
       setOpen(null);
       reload();
     } catch (err) {
@@ -74,11 +77,11 @@ function Messages({ notify }) {
         footer={
           open && (
             <>
-              <Btn variant="danger" onClick={() => remove(open)}><Trash2 className="w-3.5 h-3.5" /> Delete</Btn>
-              <Btn variant="ghost" onClick={() => setStatus(open, 'Archived')}>Archive</Btn>
-              <Btn onClick={sendReply} disabled={sending || !replyText.trim()}>
+              {can('messages:delete') && <Btn variant="danger" onClick={() => remove(open)}><Trash2 className="w-3.5 h-3.5" /> Remove</Btn>}
+              {can('messages:write') && <Btn variant="ghost" onClick={() => setStatus(open, 'Archived')}>Archive</Btn>}
+              {can('messages:write') && <Btn onClick={sendReply} disabled={sending || !replyText.trim()}>
                 {sending ? <Spinner className="w-3.5 h-3.5 text-white" /> : 'Send reply'}
-              </Btn>
+              </Btn>}
             </>
           )
         }

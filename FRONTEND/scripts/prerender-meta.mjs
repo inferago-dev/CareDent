@@ -1,3 +1,4 @@
+import { serializeJson } from '../src/lib/serializeJson.js';
 /**
  * Bakes per-route metadata into static HTML after `vite build`.
  *
@@ -46,7 +47,7 @@ const esc = (s) =>
 
 const ldjson = (blocks) =>
   blocks.filter(Boolean).map((b) =>
-    `    <script type="application/ld+json">${JSON.stringify(b).replace(/</g, '\\u003c')}</script>`
+    `    <script type="application/ld+json">${serializeJson(b)}</script>`
   ).join('\n');
 
 function headFor({ path, title, description, image = DEFAULT_OG_IMAGE, type = 'website', schema = [] }) {

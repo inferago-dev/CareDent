@@ -27,7 +27,7 @@ export const overview = asyncHandler(async (req, res) => {
     ServiceTicket.find({ user: userId }).sort({ createdAt: -1 }).limit(50).lean(),
     Invoice.find({ user: userId, status: { $ne: 'Draft' } }).sort({ issuedOn: -1 }).limit(50).lean(),
     Document.find({ $or: [{ user: userId }, { isPublic: true }] }).sort({ createdAt: -1 }).limit(50).lean(),
-    ContactMessage.find({ user: userId }).sort({ createdAt: -1 }).limit(50).lean(),
+    ContactMessage.find({ user: userId, deletedAt: null }).sort({ createdAt: -1 }).limit(50).lean(),
     Order.countDocuments({ user: userId }),
     Quotation.countDocuments({ user: userId, status: { $in: ['New', 'In Review', 'Quoted'] } }),
     ServiceTicket.countDocuments({ user: userId, status: { $nin: ['Resolved', 'Closed', 'Cancelled'] } }),

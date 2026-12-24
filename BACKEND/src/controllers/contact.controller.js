@@ -3,6 +3,7 @@ import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { parsePaging, pageMeta } from '../utils/pagination.js';
 import { sendMail, detailsTable, replyEmail } from '../utils/mailer.js';
+import { messageScope } from '../utils/adminScope.js';
 
 export const createMessage = asyncHandler(async (req, res) => {
   const message = await ContactMessage.create({ ...req.body, user: req.user?._id });
@@ -24,7 +25,7 @@ export const createMessage = asyncHandler(async (req, res) => {
 
 export const adminListMessages = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePaging(req.query);
-  const filter = {};
+  const filter = messageScope(req.user);
   if (req.query.status) filter.status = req.query.status;
 
   const [items, total] = await Promise.all([
@@ -38,7 +39,7 @@ export const adminUpdateMessage = asyncHandler(async (req, res) => {
   const patch = { ...req.body };
   if (patch.status === 'Replied') patch.repliedAt = new Date();
 
-  const message = await ContactMessage.findByIdAndUpdate(req.params.id, patch, { new: true });
+  const message = await ContactMessage.findOneAndUpdate({ ...messageScope(req.user), _id: req.params.id }, patch, { new: true });
   if (!message) throw ApiError.notFound('Message not found');
   res.json({ success: true, data: message });
 });
@@ -49,7 +50,7 @@ export const adminUpdateMessage = asyncHandler(async (req, res) => {
  * rep will also call at a convenient time to go over details.
  */
 export const adminReplyMessage = asyncHandler(async (req, res) => {
-  const message = await ContactMessage.findById(req.params.id);
+  const message = await ContactMessage.findOne({ ...messageScope(req.user), _id: req.params.id });
   if (!message) throw ApiError.notFound('Message not found');
 
   const mail = await sendMail({
@@ -72,7 +73,11 @@ export const adminReplyMessage = asyncHandler(async (req, res) => {
 });
 
 export const adminDeleteMessage = asyncHandler(async (req, res) => {
-  const message = await ContactMessage.findByIdAndDelete(req.params.id);
+  const message = await ContactMessage.findOneAndUpdate(
+    { ...messageScope(req.user), _id: req.params.id },
+    { deletedAt: new Date(), deletedBy: req.user._id, status: 'Archived' },
+    { new: true }
+  );
   if (!message) throw ApiError.notFound('Message not found');
-  res.json({ success: true, message: 'Message deleted' });
+  res.json({ success: true, message: 'Message removed from the inbox' });
 });
