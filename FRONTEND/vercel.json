@@ -76,6 +76,10 @@
           "value": "nosniff"
         },
         {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://www.caredent.net"
+        },
+        {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
         },

@@ -27,6 +27,8 @@ Message removal now retains the record with the actor and timestamp. Customer st
 
 Set `CLIENT_URL` to the exact allowed frontend origins, comma-separated, including the production canonical origin. Browser mutations from other origins are rejected. Public contact forms still accept non-browser submissions and retain their existing rate limits. The SPA authenticates API requests with an explicit bearer token.
 
+All API mutations now require a short-lived signed token in the `X-CSRF-Token` header. Obtain one from `GET /api/csrf` and use the returned `token` until `expiresAt` in milliseconds. The SPA handles this automatically. API integrations must also obtain and send a token. Deploy the backend and frontend together to avoid incompatible clients.
+
 Deploy both backend and frontend changes. The frontend CSP disallows inline scripts while retaining inline styles used by the application. Analytics initialization is served as a local script. Verify sign-in, public forms, admin permissions and analytics in the deployed environment.
 
 Run `npm test` in `BACKEND` and `npm run build` in `FRONTEND` for local checks. These tests do not modify or verify production data.

@@ -60,11 +60,12 @@ function matchesMagicBytes(buf, mimetype) {
     case 'image/jpeg':
       return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
     case 'image/png':
-      return buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+      return buf.length >= 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
     case 'image/webp':
       return buf.length >= 12 && buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP';
     case 'image/avif':
-      return buf.length >= 12 && buf.subarray(4, 8).toString('ascii') === 'ftyp';
+      return buf.length >= 12 && buf.subarray(4, 8).toString('ascii') === 'ftyp' &&
+        ['avif', 'avis'].includes(buf.subarray(8, 12).toString('ascii'));
     case 'application/pdf':
       return buf.length >= 5 && buf.subarray(0, 5).toString('ascii') === '%PDF-';
     default:
@@ -170,4 +171,4 @@ export const cleanupOnFailure = (err, req, _res, next) => {
   next(err);
 };
 
-export { isImage, EXTENSION_FOR };
+export { isImage, EXTENSION_FOR, matchesMagicBytes };

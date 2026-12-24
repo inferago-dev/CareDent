@@ -57,7 +57,7 @@ export const registerSchema = z.object({
   clinicName: z.string().trim().max(160).optional(),
   city: z.string().trim().max(80).optional(),
   address: z.string().trim().max(400).optional(),
-});
+}).strict();
 
 export const loginSchema = z.object({
   email,
@@ -70,7 +70,7 @@ export const updateMeSchema = z.object({
   clinicName: z.string().trim().max(160).optional(),
   city: z.string().trim().max(80).optional(),
   address: z.string().trim().max(400).optional(),
-});
+}).strict();
 
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required'),

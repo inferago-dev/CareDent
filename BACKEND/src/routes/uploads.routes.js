@@ -37,6 +37,9 @@ const CONTENT_TYPE = {
 
 router.get('/:bucket/:name', optionalAuth, asyncHandler(async (req, res) => {
   const { bucket, name } = req.params;
+  if (!['images', 'documents'].includes(bucket) || !/^[a-z0-9][a-z0-9._-]*$/i.test(name) || name.includes('..')) {
+    throw ApiError.notFound('File not found');
+  }
   const extension = name.slice(name.lastIndexOf('.')).toLowerCase();
   const contentType = CONTENT_TYPE[extension];
   if (!contentType) throw ApiError.notFound('File not found');
@@ -53,7 +56,7 @@ router.get('/:bucket/:name', optionalAuth, asyncHandler(async (req, res) => {
     if (!isPublicDoc) {
       isPrivate = true;
       if (!req.user) throw ApiError.unauthorized('Please sign in to access this document');
-      const isAdmin = req.user.role === 'admin';
+      const isAdmin = req.user.role === 'admin' && req.user.adminAllCustomers === true;
       const ownsDoc = doc?.user && String(doc.user) === String(req.user._id);
       const ownsTicket = !isAdmin && !ownsDoc
         ? await ServiceTicket.exists({ attachments: filePath, user: req.user._id })

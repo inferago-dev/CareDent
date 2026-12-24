@@ -22,13 +22,33 @@ export class ApiError extends Error {
   }
 }
 
+let csrfToken;
+let csrfRequest;
+
+async function getCsrfToken() {
+  if (csrfToken && csrfToken.expiresAt > Date.now() + 30_000) return csrfToken.token;
+  if (!csrfRequest) {
+    csrfRequest = fetch(`${BASE_URL}/csrf`, { credentials: 'include', cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) throw new ApiError('Could not obtain a security token', { status: response.status });
+        const data = await response.json();
+        if (!data.token || !data.expiresAt) throw new ApiError('Invalid security token response');
+        csrfToken = data;
+        return data.token;
+      })
+      .finally(() => { csrfRequest = null; });
+  }
+  return csrfRequest;
+}
+
 async function request(path, { method = 'GET', body, headers = {}, signal, raw = false } = {}) {
   const isFormData = body instanceof FormData;
   const token = getToken();
 
   let response;
   try {
-    response = await fetch(`${BASE_URL}${path}`, {
+    const mutates = !['GET', 'HEAD', 'OPTIONS'].includes(method);
+    const send = async () => fetch(`${BASE_URL}${path}`, {
       method,
       credentials: 'include',
       cache: 'no-store',
@@ -36,11 +56,21 @@ async function request(path, { method = 'GET', body, headers = {}, signal, raw =
       headers: {
         ...(isFormData ? {} : body ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(mutates ? { 'X-CSRF-Token': await getCsrfToken() } : {}),
         ...headers,
       },
       body: isFormData ? body : body ? JSON.stringify(body) : undefined,
     });
+    response = await send();
+    if (mutates && response.status === 403) {
+      const failure = await response.clone().json().catch(() => null);
+      if (failure?.code === 'CSRF_INVALID') {
+        csrfToken = null;
+        response = await send();
+      }
+    }
   } catch (err) {
+    if (err instanceof ApiError) throw err;
     if (err.name === 'AbortError') throw err;
     throw new ApiError(
       `Cannot reach the server. Make sure the API is running on ${BASE_URL.replace(/\/api$/, '')}`,
